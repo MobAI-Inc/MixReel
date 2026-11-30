@@ -97,6 +97,71 @@ class PrevisTests(unittest.TestCase):
         with self.assertRaises(ps.SceneError):
             ps.check(scene)
 
+    def test_new_scene_fields_are_checked_before_rendering(self):
+        import previs_scene as ps
+
+        def broken(change):
+            scene = json.loads(EXAMPLE.read_text())
+            change(scene)
+            return scene
+
+        cases = {
+            'shiver without duration': lambda s: s['actors'][0].update(shivers=[{'t': 0.1}]),
+            'shake without amp': lambda s: s['shots'][0].update(shakes=[{'t': 0.1, 'duration': 0.2}]),
+            'camera key without look': lambda s: s['shots'][0].update(camera={'keys': [{'t': 0, 'pos': [0, -3, 1.5]}]}),
+            'item on an unknown frame': lambda s: s['actors'][0].update(
+                breath={'amp': 1.0}, items=[{'at': 'tail', 'box': [0.1, 0.1, 0.1]}]),
+        }
+        for name, change in cases.items():
+            with self.subTest(name), self.assertRaises(ps.SceneError):
+                ps.check(broken(change))
+
+    def test_remote_video_writes_both_files_and_refuses_plain_http(self):
+        import base64
+        import http.server
+        import threading
+        import previs
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            seen = {}
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                Handler.seen = {'auth': self.headers.get('Authorization'), 'output': body['output'],
+                                'has_scene': 'shots' in body['scene']}
+                if self.path == '/fail':
+                    self.send_response(500)
+                    self.end_headers()
+                    return
+                payload = json.dumps({'video_base64': base64.b64encode(b'video').decode(),
+                                      'sheet_base64': base64.b64encode(b'sheet').decode()}).encode()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f'http://127.0.0.1:{server.server_port}'
+        try:
+            names = previs.render_remote_video(EXAMPLE, self.root, 'previs.mp4', base + '/ok', 'secret')
+            self.assertEqual(names, ('previs.mp4', 'previs-sheet.jpg'))
+            self.assertEqual((self.root / 'previs.mp4').read_bytes(), b'video')
+            self.assertEqual((self.root / 'previs-sheet.jpg').read_bytes(), b'sheet')
+            self.assertEqual(Handler.seen, {'auth': 'Bearer secret', 'output': 'previs.mp4', 'has_scene': True})
+            with self.assertRaises(SystemExit):
+                previs.render_remote_video(EXAMPLE, self.root, 'again.mp4', base + '/fail', '')
+            self.assertFalse((self.root / 'again.mp4').exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+        for url in ('http://example.com/previs', 'file:///tmp/previs', 'ftp://example.com/previs'):
+            with self.subTest(url), self.assertRaises(SystemExit):
+                previs.render_remote_video(EXAMPLE, self.root, 'previs.mp4', url, 'secret')
+
     def test_articulated_rig_interp_and_multi_key_camera(self):
         import numpy as np
         import previs_scene as ps

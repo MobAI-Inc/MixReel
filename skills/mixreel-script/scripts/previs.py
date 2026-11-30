@@ -31,6 +31,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 from urllib.error import URLError
+from urllib.parse import urlparse
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +60,11 @@ def render_remote_video(scene_path, out_dir, out_name, url, token):
     output = Path(out_name)
     if output.name != out_name or output.suffix != ".mp4":
         raise SystemExit("--video output must be a bare MP4 filename ending in .mp4")
+    # The scene, and the bearer token when one is set, leave this machine in the request.
+    target = urlparse(url)
+    local = target.hostname in ("localhost", "127.0.0.1", "::1")
+    if target.scheme != "https" and not (target.scheme == "http" and local):
+        raise SystemExit("--remote-url must be https, or http on localhost")
     scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
     headers = {"Content-Type": "application/json"}
     if token:
@@ -462,6 +468,8 @@ def main():
     started = time.time()
     video_name, video_sheet = None, None
     remote_url = args.remote_url.strip()
+    if remote_url and not args.video:
+        print("--remote-url is only used with --video; rendering locally.", file=sys.stderr)
     if args.video and remote_url and args.video_only:
         video_name, video_sheet = render_remote_video(args.scene, out_dir, args.video, remote_url, args.remote_token.strip())
         info = {"backend": "remote", "renderer": "remote headless previs", "rough": False}

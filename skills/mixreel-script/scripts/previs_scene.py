@@ -124,6 +124,14 @@ def check(scene):
             raise SceneError(f"actor {actor['id']!r} needs at least one key")
         if "pos" not in sorted(actor["keys"], key=lambda k: k.get("t", 0))[0]:
             raise SceneError(f"actor {actor['id']!r}: the first key needs pos")
+        for sh in actor.get("shivers", []):
+            if "t" not in sh or "duration" not in sh:
+                raise SceneError(f"actor {actor['id']!r}: a shiver needs t and duration")
+        if _uses_articulated_rig(actor):
+            known = ("body", "right_arm") + ARTICULATED_ITEM_FRAMES
+            for item in actor.get("items", []):
+                if item.get("at", "torso") not in known:
+                    raise SceneError(f"actor {actor['id']!r}: item at {item['at']!r} is not one of {', '.join(known)}")
         for k in actor["keys"]:
             if k.get("pose", "stand") not in POSES:
                 raise SceneError(f"actor {actor['id']!r}: pose must be one of {', '.join(POSES)}")
@@ -144,12 +152,19 @@ def check(scene):
             if not cam["keys"]:
                 raise SceneError(f"shot {shot['id']}: camera.keys must not be empty")
             for k in cam["keys"]:
+                for field in ("t", "pos", "look"):
+                    if field not in k:
+                        raise SceneError(f"shot {shot['id']}: a camera key is missing {field}")
                 if k.get("interp", "smooth") not in INTERP_MODES:
                     raise SceneError(f"shot {shot['id']}: camera interp must be one of {', '.join(INTERP_MODES)}")
         elif "start" not in cam:
             raise SceneError(f"shot {shot['id']}: camera needs start or keys")
         elif cam.get("interp", "smooth") not in INTERP_MODES:
             raise SceneError(f"shot {shot['id']}: camera interp must be one of {', '.join(INTERP_MODES)}")
+        for sh in shot.get("shakes", []):
+            for field in ("t", "duration", "amp"):
+                if field not in sh:
+                    raise SceneError(f"shot {shot['id']}: a shake is missing {field}")
         if shot.get("pov") and shot["pov"] not in ids:
             raise SceneError(f"shot {shot['id']}: pov {shot['pov']!r} is not an actor")
 
