@@ -42,11 +42,18 @@ Colours are display colours, as on screen. An actor whose label is "" gets no
 name in the plan, which keeps crowds readable.
 
 Actor keys run on the film's one timeline. A key may set pos, yaw or look_at
-(an actor id or an [x, y] point), pose (stand, sit, kneel, lie), seat (hip
-height in metres when sitting, default 0.45) and arm (right arm raise in
-degrees, 0 hangs down or rests on the lap when sitting, 90 points forward). Fields a key leaves out carry over
-from the previous key. Between two keys values ease in and out; a pose changes
-when its key is reached.
+(an actor id or an [x, y] point), pitch, roll, pose (stand, sit, kneel, lie),
+seat (hip height in metres when sitting, default 0.45), arm / right_arm (right
+arm raise in degrees, 0 hangs down or rests on the lap when sitting, 90 points
+forward), right_arm_roll, right_elbow, left_arm, left_arm_roll, left_elbow,
+torso_yaw, torso_pitch, torso_roll, head_yaw, head_pitch, head_roll, and interp
+(smooth, linear, ease_in, ease_in_quad, ease_out, ease_out_quad, step). An actor
+may also carry breath ({amp, freq, phase}) and shivers ([{t, duration, ...}]).
+Prop keys also accept pitch, roll, scale, visible and interp. A shot camera
+accepts either start/end or multi-key keys ([{t, pos, look, vfov, interp}]) plus
+shot-level drift and shakes. Fields a key leaves out carry over from the previous
+key. Between two keys values follow interp (default smooth); a pose changes when
+its key is reached.
 
 Actor items are held props. "body" items sit in the actor's frame, feet at
 the origin, facing +Y. "right_arm" items sit in the arm's frame, shoulder at
@@ -62,7 +69,16 @@ import numpy as np
 REF_HEIGHT = 1.98
 POSES = ("stand", "sit", "kneel", "lie")
 SHAPES = ("box", "ellipsoid", "rod", "cone")
+INTERP_MODES = ("smooth", "linear", "ease_in", "ease_in_quad", "ease_out", "ease_out_quad", "step")
 EYE_COLOR = (0.08, 0.09, 0.11)
+ARTICULATED_KEY_FIELDS = (
+    "pitch", "roll",
+    "torso_yaw", "torso_pitch", "torso_roll",
+    "head_yaw", "head_pitch", "head_roll",
+    "right_arm", "right_arm_roll", "right_elbow",
+    "left_arm", "left_arm_roll", "left_elbow",
+)
+ARTICULATED_ITEM_FRAMES = ("hips", "torso", "head", "right_upper", "right_fore", "left_arm", "left_upper", "left_fore")
 
 
 class SceneError(ValueError):
@@ -99,6 +115,10 @@ def check(scene):
             for part in obj.get("parts", []) + obj.get("items", []):
                 if not any(k in part for k in SHAPES):
                     raise SceneError(f"{obj['id']}: a part needs one of {', '.join(SHAPES)}")
+    for prop in scene.get("props", []):
+        for k in prop.get("keys", []):
+            if k.get("interp", "smooth") not in INTERP_MODES:
+                raise SceneError(f"prop {prop['id']!r}: interp must be one of {', '.join(INTERP_MODES)}")
     for actor in scene.get("actors", []):
         if not actor.get("keys"):
             raise SceneError(f"actor {actor['id']!r} needs at least one key")
@@ -107,6 +127,8 @@ def check(scene):
         for k in actor["keys"]:
             if k.get("pose", "stand") not in POSES:
                 raise SceneError(f"actor {actor['id']!r}: pose must be one of {', '.join(POSES)}")
+            if k.get("interp", "smooth") not in INTERP_MODES:
+                raise SceneError(f"actor {actor['id']!r}: interp must be one of {', '.join(INTERP_MODES)}")
     shot_ids = set()
     for shot in scene.get("shots", []):
         for field in ("id", "start", "end", "vfov", "camera"):
@@ -117,6 +139,17 @@ def check(scene):
         shot_ids.add(shot["id"])
         if shot["end"] <= shot["start"]:
             raise SceneError(f"shot {shot['id']}: end must be after start")
+        cam = shot["camera"]
+        if "keys" in cam:
+            if not cam["keys"]:
+                raise SceneError(f"shot {shot['id']}: camera.keys must not be empty")
+            for k in cam["keys"]:
+                if k.get("interp", "smooth") not in INTERP_MODES:
+                    raise SceneError(f"shot {shot['id']}: camera interp must be one of {', '.join(INTERP_MODES)}")
+        elif "start" not in cam:
+            raise SceneError(f"shot {shot['id']}: camera needs start or keys")
+        elif cam.get("interp", "smooth") not in INTERP_MODES:
+            raise SceneError(f"shot {shot['id']}: camera interp must be one of {', '.join(INTERP_MODES)}")
         if shot.get("pov") and shot["pov"] not in ids:
             raise SceneError(f"shot {shot['id']}: pov {shot['pov']!r} is not an actor")
 
@@ -128,20 +161,78 @@ def frame_size(scene):
 
 # Timeline
 
+def ease(u, mode="smooth"):
+    u = min(1.0, max(0.0, float(u)))
+    if mode == "linear":
+        return u
+    if mode == "ease_in":
+        return u * u * u
+    if mode == "ease_in_quad":
+        return u * u
+    if mode == "ease_out":
+        v = 1.0 - u
+        return 1.0 - v * v * v
+    if mode == "ease_out_quad":
+        v = 1.0 - u
+        return 1.0 - v * v
+    if mode == "step":
+        return 0.0 if u < 1.0 else 1.0
+    return u * u * (3.0 - 2.0 * u)
+
+
 def smooth(u):
-    u = min(1.0, max(0.0, u))
-    return u * u * (3 - 2 * u)
+    return ease(u, "smooth")
+
+
+def _as_vec3(v, default=(1.0, 1.0, 1.0)):
+    if v is None:
+        return list(default)
+    if isinstance(v, (int, float)):
+        return [float(v), float(v), float(v)]
+    return [float(v[0]), float(v[1]), float(v[2])]
 
 
 def _filled_keys(obj):
     keys = sorted(obj.get("keys") or [{"t": 0, "pos": obj.get("pos", [0, 0, 0]), "yaw": obj.get("yaw", 0)}],
                   key=lambda k: k.get("t", 0))
-    out, prev = [], {"pos": [0, 0, 0], "yaw": 0, "pose": "stand", "arm": 0, "seat": 0.45, "look_at": None}
+    prev = {
+        "pos": [0.0, 0.0, 0.0],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0,
+        "scale": [1.0, 1.0, 1.0],
+        "visible": True,
+        "pose": "stand",
+        "arm": 0.0,
+        "seat": 0.45,
+        "look_at": None,
+        "torso_pitch": 0.0,
+        "torso_roll": 0.0,
+        "torso_yaw": 0.0,
+        "head_yaw": 0.0,
+        "head_pitch": 0.0,
+        "head_roll": 0.0,
+        "right_arm": 0.0,
+        "right_arm_roll": 0.0,
+        "right_elbow": 15.0,
+        "left_arm": 0.0,
+        "left_arm_roll": 0.0,
+        "left_elbow": 15.0,
+        "interp": "smooth",
+    }
+    out = []
     for k in keys:
         cur = dict(prev)
         cur.update(k)
         if "yaw" in k:
             cur["look_at"] = None
+        if "arm" in k and "right_arm" not in k:
+            cur["right_arm"] = k["arm"]
+        elif "right_arm" in k and "arm" not in k:
+            cur["arm"] = k["right_arm"]
+        cur["pos"] = _as_vec3(cur["pos"], (0.0, 0.0, 0.0))
+        cur["scale"] = _as_vec3(cur["scale"], (1.0, 1.0, 1.0))
+        cur["visible"] = bool(cur.get("visible", True))
         cur.setdefault("t", 0)
         out.append(cur)
         prev = cur
@@ -163,25 +254,70 @@ def _angle_lerp(a, b, u):
 def raw_state(obj, t):
     keys = _filled_keys(obj)
     if t <= keys[0]["t"]:
-        a, b, u = keys[0], keys[0], 0.0
+        a, b, raw_u = keys[0], keys[0], 0.0
     elif t >= keys[-1]["t"]:
-        a, b, u = keys[-1], keys[-1], 0.0
+        a, b, raw_u = keys[-1], keys[-1], 0.0
     else:
         i = max(j for j, k in enumerate(keys) if k["t"] <= t)
         a, b = keys[i], keys[i + 1]
-        u = smooth((t - a["t"]) / (b["t"] - a["t"]))
+        raw_u = (t - a["t"]) / max(1e-9, b["t"] - a["t"])
+    mode = b.get("interp", a.get("interp", "smooth"))
+    u = ease(raw_u, mode)
     return a, b, u
 
 
 def states(scene, t):
-    """Resolved pos, yaw (degrees), pose, arm and seat of every actor and prop at time t."""
+    """Resolved transform, pose, articulation and visibility of every actor and prop at time t."""
     out, pending = {}, []
     for group in ("props", "actors"):
         for obj in scene.get(group, []):
             a, b, u = raw_state(obj, t)
             pos = [a["pos"][i] + (b["pos"][i] - a["pos"][i]) * u for i in range(3)]
-            st = {"pos": pos, "yaw": None, "pose": a["pose"], "arm": a["arm"] + (b["arm"] - a["arm"]) * u,
-                  "seat": a["seat"] + (b["seat"] - a["seat"]) * u}
+            scale = [a["scale"][i] + (b["scale"][i] - a["scale"][i]) * u for i in range(3)]
+            visible = a["visible"] if u < 1.0 else b["visible"]
+            st = {
+                "pos": pos,
+                "yaw": None,
+                "pitch": _angle_lerp(a["pitch"], b["pitch"], u),
+                "roll": _angle_lerp(a["roll"], b["roll"], u),
+                "scale": scale,
+                "visible": visible,
+                "pose": a["pose"],
+                "arm": a["arm"] + (b["arm"] - a["arm"]) * u,
+                "seat": a["seat"] + (b["seat"] - a["seat"]) * u,
+                "breath_z": 0.0,
+            }
+            for fld in (
+                "torso_pitch", "torso_roll", "torso_yaw",
+                "head_yaw", "head_pitch", "head_roll",
+                "right_arm", "right_arm_roll", "right_elbow",
+                "left_arm", "left_arm_roll", "left_elbow",
+            ):
+                st[fld] = a[fld] + (b[fld] - a[fld]) * u
+            if group == "actors":
+                br = obj.get("breath")
+                if br:
+                    amp = float(br.get("amp", 1.5))
+                    freq = float(br.get("freq", 0.35))
+                    phase = float(br.get("phase", 0.0))
+                    wave = math.sin(2.0 * math.pi * freq * t + phase)
+                    st["breath_z"] = 0.008 * amp * wave
+                    st["torso_pitch"] += 0.9 * amp * wave
+                    st["right_arm"] += 0.7 * amp * wave
+                    st["left_arm"] += 0.7 * amp * wave
+                for sh in obj.get("shivers", []):
+                    t0 = sh["t"]
+                    dur = sh["duration"]
+                    if t0 <= t <= t0 + dur:
+                        env = math.sin(math.pi * (t - t0) / max(1e-9, dur))
+                        freq = sh.get("freq", 14.0)
+                        s_val = env * math.sin(2.0 * math.pi * freq * (t - t0))
+                        st["torso_roll"] += sh.get("roll", 0.0) * s_val
+                        st["torso_pitch"] += sh.get("pitch", 0.0) * s_val
+                        st["torso_yaw"] += sh.get("yaw", 0.0) * s_val
+                        st["right_arm"] += sh.get("arm", 0.0) * s_val
+                        st["left_arm"] -= sh.get("arm", 0.0) * s_val
+                        st["head_roll"] += sh.get("head_roll", 0.0) * s_val
             out[obj["id"]] = st
             pending.append((obj["id"], a, b, u))
     # Gaze targets need every position first.
@@ -204,14 +340,63 @@ def shot_frames(shot, fps=24):
     return [(n, times[n]) for n in names]
 
 
+def shot_camera_endpoints(shot):
+    """First and last camera poses for top-down plans, supporting both start/end and keys."""
+    cam = shot["camera"]
+    if "keys" in cam:
+        keys = sorted(cam["keys"], key=lambda k: k["t"])
+        return keys[0], keys[-1]
+    return cam["start"], cam.get("end", cam["start"])
+
+
 def camera_at(shot, t):
     cam = shot["camera"]
-    a = cam["start"]
-    b = cam.get("end", a)
-    u = smooth((t - shot["start"]) / max(1e-6, shot["end"] - shot["start"]))
-    pos = [a["pos"][i] + (b["pos"][i] - a["pos"][i]) * u for i in range(3)]
-    look = [a["look"][i] + (b["look"][i] - a["look"][i]) * u for i in range(3)]
-    return {"pos": pos, "look": look, "vfov": shot["vfov"]}
+    if "keys" in cam:
+        keys = sorted(cam["keys"], key=lambda k: k["t"])
+        if t <= keys[0]["t"]:
+            a, b, raw_u = keys[0], keys[0], 0.0
+        elif t >= keys[-1]["t"]:
+            a, b, raw_u = keys[-1], keys[-1], 0.0
+        else:
+            i = max(j for j, k in enumerate(keys) if k["t"] <= t)
+            a, b = keys[i], keys[i + 1]
+            raw_u = (t - a["t"]) / max(1e-9, b["t"] - a["t"])
+        mode = b.get("interp", a.get("interp", "smooth"))
+        u = ease(raw_u, mode)
+        pos = [a["pos"][i] + (b["pos"][i] - a["pos"][i]) * u for i in range(3)]
+        look = [a["look"][i] + (b["look"][i] - a["look"][i]) * u for i in range(3)]
+        vfov_a = a.get("vfov", shot["vfov"])
+        vfov_b = b.get("vfov", shot["vfov"])
+        vfov = vfov_a + (vfov_b - vfov_a) * u
+    else:
+        a = cam["start"]
+        b = cam.get("end", a)
+        u = ease((t - shot["start"]) / max(1e-6, shot["end"] - shot["start"]), cam.get("interp", "smooth"))
+        pos = [a["pos"][i] + (b["pos"][i] - a["pos"][i]) * u for i in range(3)]
+        look = [a["look"][i] + (b["look"][i] - a["look"][i]) * u for i in range(3)]
+        vfov = shot["vfov"]
+
+    drift = shot.get("drift", 0.0)
+    if drift:
+        pos[0] += drift * math.sin(1.3 * t + 0.4)
+        pos[1] += drift * 0.7 * math.cos(0.95 * t + 1.1)
+        pos[2] += drift * 0.8 * math.sin(1.7 * t + 2.0)
+        look[2] += drift * 0.4 * math.sin(1.1 * t)
+
+    for sh in shot.get("shakes", []):
+        t0 = sh["t"]
+        dur = sh["duration"]
+        if t0 <= t <= t0 + dur:
+            dt = t - t0
+            decay = (1.0 - dt / max(1e-9, dur)) ** 1.8
+            amp = sh["amp"] * decay
+            freq = sh.get("freq", 18.0)
+            pos[2] += amp * math.sin(2.0 * math.pi * freq * dt)
+            pos[1] += amp * 0.55 * math.cos(2.0 * math.pi * freq * 0.73 * dt)
+            look[2] += amp * 0.9 * math.sin(2.0 * math.pi * freq * 1.13 * dt + 0.5)
+            look[1] += amp * 0.45 * math.cos(2.0 * math.pi * freq * 0.87 * dt)
+
+    return {"pos": pos, "look": look, "vfov": vfov}
 
 
 def camera_basis(pos, look):
@@ -230,6 +415,12 @@ def _rot_x(deg):
     a = math.radians(deg)
     c, s = math.cos(a), math.sin(a)
     return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def _rot_y(deg):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 
 
 def _rot_z(deg):
@@ -352,15 +543,139 @@ def _person_parts(actor, st):
     return out, s, dz
 
 
-def _affine(rot, move):
-    m = np.eye(4)
-    m[:3, :3], m[:3, 3] = rot, move
+def _affine(rot, move, scale=None):
+    m = np.eye(4, dtype=float)
+    r = np.asarray(rot, float)
+    if scale is not None:
+        sc = np.array([scale, scale, scale], float) if isinstance(scale, (int, float)) else np.asarray(scale, float)
+        r = r @ np.diag(sc)
+    m[:3, :3], m[:3, 3] = r, move
     return m
+
+
+def _uses_articulated_rig(actor):
+    if actor.get("breath") or actor.get("shivers"):
+        return True
+    for k in actor.get("keys", []):
+        if any(f in k for f in ARTICULATED_KEY_FIELDS):
+            return True
+    for item in actor.get("items", []):
+        if item.get("at") in ARTICULATED_ITEM_FRAMES:
+            return True
+    return False
+
+
+def _articulated_actor_parts(actor, st, hide_body=False):
+    E = lambda c, r, **k: dict(ellipsoid={"center": c, "radii": r}, **k)
+    R = lambda a, b, r, **k: dict(rod={"from": a, "to": b, "radius": r}, **k)
+    C = lambda a, b, r1, r2, **k: dict(cone={"from": a, "to": b, "r1": r1, "r2": r2}, **k)
+
+    color = hex_rgb(actor.get("color"))
+    pose = st["pose"]
+    s = actor.get("height", REF_HEIGHT) / REF_HEIGHT
+    dz = {"stand": 0.0, "lie": 0.0, "sit": st["seat"] / s - 0.88, "kneel": -0.42}[pose]
+
+    hips = [E([0, 0, .93 + dz], [.23, .16, .19])]
+    for x in (-.14, .14):
+        if pose == "sit":
+            hip = .88 + dz
+            hips += [
+                R([x, 0, hip], [x, .48, hip], .095),
+                R([x, .48, hip], [x, .52, .16], .085),
+                E([x, .59, .10], [.11, .19, .085]),
+            ]
+        elif pose == "kneel":
+            hips += [
+                R([x, 0, .48], [x, .12, .09], .09),
+                R([x, .12, .09], [x, -.4, .09], .085),
+                E([x, -.45, .08], [.11, .16, .08]),
+            ]
+        else:
+            hips += [R([x, 0, .90], [x, .02, .15], .09), E([x, .08, .09], [.11, .20, .09])]
+    if actor.get("dress"):
+        hem = {"sit": max(.12, .52 + dz), "kneel": .06}.get(pose, .04)
+        hips.append(C([0, .18 if pose == "sit" else 0, hem], [0, 0, .92 + dz], .38 if pose == "sit" else .40, .19))
+
+    torso = [E([0, 0, .25], [.28, .17, .36]), R([0, 0, .48], [0, 0, .63], .085)]
+    head = [
+        E([0, 0, .15], [.15, .14, .21]),
+        E([0, .145, .16], [.045, .055, .05]),
+        E([-.06, .124, .21], [.022, .024, .018], color=EYE_COLOR),
+        E([.06, .124, .21], [.022, .024, .018], color=EYE_COLOR),
+    ]
+    if actor.get("long_hair"):
+        head.append(E([0, -.09, -.02], [.17, .12, .28]))
+
+    right_upper = [R([0, 0, 0], [0, 0, -.26], .068)]
+    right_fore = [R([0, 0, 0], [0, 0, -.24], .058), E([0, 0, -.26], [.068, .068, .082])]
+    left_upper = [R([0, 0, 0], [0, 0, -.26], .068)]
+    left_fore = [R([0, 0, 0], [0, 0, -.24], .058), E([0, 0, -.26], [.068, .068, .082])]
+
+    bones = {
+        "hips": hips,
+        "torso": torso,
+        "head": head,
+        "right_upper": right_upper,
+        "right_fore": right_fore,
+        "left_upper": left_upper,
+        "left_fore": left_fore,
+    }
+    for item in actor.get("items", []):
+        at = item.get("at", "torso")
+        if at == "body":
+            at = "hips"
+        elif at == "right_arm":
+            at = "right_fore"
+        elif at == "left_arm":
+            at = "left_fore"
+        bones[at].append(item)
+
+    root_rot = _rot_z(st["yaw"]) @ _rot_x(st["pitch"]) @ _rot_y(st["roll"])
+    root = _affine(root_rot, st["pos"], s)
+    if pose == "lie":
+        root = root @ _affine(_rot_x(90.0), [0.0, 0.0, 0.17])
+
+    hips_m = root
+    torso_rot = _rot_z(st["torso_yaw"]) @ _rot_x(st["torso_pitch"]) @ _rot_y(st["torso_roll"])
+    torso_m = hips_m @ _affine(torso_rot, [0.0, 0.0, 1.00 + dz + st["breath_z"]])
+    head_rot = _rot_z(st["head_yaw"]) @ _rot_x(st["head_pitch"]) @ _rot_y(st["head_roll"])
+    head_m = torso_m @ _affine(head_rot, [0.0, 0.0, 0.63])
+
+    r_sh_rot = _rot_x(st["right_arm"]) @ _rot_y(st["right_arm_roll"])
+    right_upper_m = torso_m @ _affine(r_sh_rot, [0.30, 0.0, 0.45])
+    right_fore_m = right_upper_m @ _affine(_rot_x(st["right_elbow"]), [0.0, 0.0, -0.26])
+
+    l_sh_rot = _rot_x(st["left_arm"]) @ _rot_y(-st["left_arm_roll"])
+    left_upper_m = torso_m @ _affine(l_sh_rot, [-0.30, 0.0, 0.45])
+    left_fore_m = left_upper_m @ _affine(_rot_x(st["left_elbow"]), [0.0, 0.0, -0.26])
+
+    mats = {
+        "hips": hips_m,
+        "torso": torso_m,
+        "head": head_m,
+        "right_upper": right_upper_m,
+        "right_fore": right_fore_m,
+        "left_upper": left_upper_m,
+        "left_fore": left_fore_m,
+    }
+    shape = pose + (f"{st['seat']:.3f}" if pose == "sit" else "")
+    out = []
+    for bname, bparts in bones.items():
+        if hide_body and bname not in ("right_upper", "right_fore"):
+            continue
+        m = mats[bname]
+        for idx, part in enumerate(bparts):
+            v, f = primitive(part)
+            if len(v):
+                out.append(((shape, bname, idx), v, f, hex_rgb(part.get("color"), color), m))
+    return out
 
 
 def actor_parts(actor, st, hide_body=False):
     """Body pieces as (key, vertices, faces, rgb, matrix). Vertices sit in the piece's own frame and the
     4x4 matrix places them in the world; the key stays the same while the pose's shape does."""
+    if _uses_articulated_rig(actor):
+        return _articulated_actor_parts(actor, st, hide_body=hide_body)
     color = hex_rgb(actor.get("color"))
     parts, s, dz = _person_parts(actor, st)
     body = _affine(_rot_z(st["yaw"]) * s, st["pos"])
@@ -380,8 +695,11 @@ def actor_parts(actor, st, hide_body=False):
 
 
 def prop_parts(prop, st):
+    if not st.get("visible", True) or min(st.get("scale", [1.0, 1.0, 1.0])) <= 1e-4:
+        return []
     color = hex_rgb(prop.get("color"))
-    m = _affine(_rot_z(st["yaw"]), st["pos"])
+    rot = _rot_z(st["yaw"]) @ _rot_x(st.get("pitch", 0.0)) @ _rot_y(st.get("roll", 0.0))
+    m = _affine(rot, st["pos"], st.get("scale", [1.0, 1.0, 1.0]))
     return [(i, *primitive(part), hex_rgb(part.get("color"), color), m) for i, part in enumerate(prop.get("parts", []))]
 
 
@@ -397,7 +715,7 @@ def prop_meshes(prop, st):
     return _placed(prop_parts(prop, st))
 
 
-def floor_meshes(scene):
+def floor_meshes(scene, show_grid=True):
     fl = scene.get("floor")
     if not fl:
         return []
@@ -405,7 +723,7 @@ def floor_meshes(scene):
     w, d = fl.get("size", [20, 20])
     base = hex_rgb(fl.get("color"), (.15, .18, .22))
     out = [(*_box({"center": [cx, cy, -.05], "size": [w, d, .1]}), base)]
-    step = fl.get("grid", 1.0)
+    step = fl.get("grid", 1.0) if show_grid else 0
     if step:
         line = tuple(min(1, c * 1.7 + .03) for c in base)
         x = math.ceil((cx - w / 2) / step) * step
@@ -419,10 +737,10 @@ def floor_meshes(scene):
     return out
 
 
-def scene_meshes(scene, t, pov=None):
+def scene_meshes(scene, t, pov=None, show_grid=True):
     """Every mesh at time t as (object id, vertices, faces, rgb)."""
     st = states(scene, t)
-    out = [("floor", v, f, c) for v, f, c in floor_meshes(scene)]
+    out = [("floor", v, f, c) for v, f, c in floor_meshes(scene, show_grid=show_grid)]
     for prop in scene.get("props", []):
         out += [(prop["id"], v, f, c) for v, f, c in prop_meshes(prop, st[prop["id"]])]
     for actor in scene.get("actors", []):
@@ -430,7 +748,7 @@ def scene_meshes(scene, t, pov=None):
     return out
 
 
-def film(scene):
+def film(scene, show_grid=True):
     """The whole film sampled once a frame, for a scene file people can scrub.
 
     Returns (fps, frame count, pieces, cameras). pieces maps a stable key to its owner, vertices
@@ -460,7 +778,7 @@ def film(scene):
             pov = shot is not None and shot.get("pov") == actor["id"]
             for key, v, f, c, m in actor_parts(actor, st[actor["id"]], hide_body=pov):
                 put((actor["id"],) + key, actor["id"], v, f, c, m, k)
-    for i, (v, f, c) in enumerate(floor_meshes(scene)):
+    for i, (v, f, c) in enumerate(floor_meshes(scene, show_grid=show_grid)):
         pieces[("floor", i)] = {"owner": "floor", "vertices": v, "faces": f, "rgb": c,
                                 "matrices": [np.eye(4)] * count}
     cameras = {}

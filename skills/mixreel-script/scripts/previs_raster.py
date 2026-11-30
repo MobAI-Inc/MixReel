@@ -29,7 +29,7 @@ def _clip_near(tri):
     return [np.array([out[0], out[k], out[k + 1]]) for k in range(1, len(out) - 1)]
 
 
-def render(meshes, cam_pos, cam_look, width, height, vfov=None, ortho_height=None, background=(0.055, 0.065, 0.08)):
+def render(meshes, cam_pos, cam_look, width, height, vfov=None, ortho_height=None, background=(0.055, 0.065, 0.08), outlines=True):
     """Render meshes from a camera. Give vfov in degrees, or ortho_height in metres for a straight orthographic view."""
     tris, cols, oids = ps.triangles(meshes)
     right, up, fwd = ps.camera_basis(cam_pos, cam_look)
@@ -92,25 +92,26 @@ def render(meshes, cam_pos, cam_look, width, height, vfov=None, ortho_height=Non
         ident[y0:y1 + 1, x0:x1 + 1][win] = oids[i]
 
     # Outline where one object meets another or the background.
-    edge = np.zeros_like(ident, bool)
-    edge[:, 1:] |= ident[:, 1:] != ident[:, :-1]
-    edge[1:, :] |= ident[1:, :] != ident[:-1, :]
-    floor_ids = {j for j, m in enumerate(meshes) if m[0] == "floor"}
-    if floor_ids:
-        on_floor = np.isin(ident, list(floor_ids))
-        both_floor = np.zeros_like(edge)
-        both_floor[:, 1:] |= on_floor[:, 1:] & on_floor[:, :-1]
-        both_floor[1:, :] |= on_floor[1:, :] & on_floor[:-1, :]
-        edge &= ~both_floor
-    color[edge] *= 0.55
+    if outlines:
+        edge = np.zeros_like(ident, bool)
+        edge[:, 1:] |= ident[:, 1:] != ident[:, :-1]
+        edge[1:, :] |= ident[1:, :] != ident[:-1, :]
+        floor_ids = {j for j, m in enumerate(meshes) if m[0] == "floor"}
+        if floor_ids:
+            on_floor = np.isin(ident, list(floor_ids))
+            both_floor = np.zeros_like(edge)
+            both_floor[:, 1:] |= on_floor[:, 1:] & on_floor[:, :-1]
+            both_floor[1:, :] |= on_floor[1:, :] & on_floor[:-1, :]
+            edge &= ~both_floor
+        color[edge] *= 0.55
     return Image.fromarray((color * 255).round().astype(np.uint8))
 
 
-def render_shot(scene, shot, t, width, height):
+def render_shot(scene, shot, t, width, height, clean=False):
     cam = ps.camera_at(shot, t)
-    meshes = ps.scene_meshes(scene, t, pov=shot.get("pov"))
+    meshes = ps.scene_meshes(scene, t, pov=shot.get("pov"), show_grid=not clean)
     bg = ps.hex_rgb(scene.get("background"), (0.055, 0.065, 0.08))
-    return render(meshes, cam["pos"], cam["look"], width, height, vfov=cam["vfov"], background=bg)
+    return render(meshes, cam["pos"], cam["look"], width, height, vfov=cam["vfov"], background=bg, outlines=not clean)
 
 
 def render_plan(scene, t, bounds, width, height):
