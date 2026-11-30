@@ -10,8 +10,10 @@ optionally, a mobile preview.
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
+import uuid
 
 HERE = Path(__file__).resolve().parent
 
@@ -43,12 +45,13 @@ def atempo(speed):
     return ''.join(',' + x for x in stages)
 
 
-def build(plan, base, size, fps, holds):
+def build(plan, base, size, fps, holds, fill_missing_audio=False):
     shots = plan['shots']
     if any('clip' not in s for s in shots):
         raise ValueError('every shot needs clip {asset, in, duration, speed} before rendering')
     v3 = plan.get('version') == 3
-    w, h = size
+    w, h = size[0] + (size[0] % 2), size[1] + (size[1] % 2)
+    size = (w, h)
     inputs, graph = [], []
     for i, shot in enumerate(shots):
         clip = shot['clip']
@@ -80,7 +83,7 @@ def build(plan, base, size, fps, holds):
         graph.append(f'[{len(shots)}:a]atrim=duration={total:.3f},afade=t=out:st={max(0, total - 0.3):.3f}:d=0.3[aout]')
         return inputs, ';'.join(graph), current, total
     current = add_overlays(plan, base, size, fps, inputs, graph, current)
-    add_sound(plan, base, inputs, graph, total)
+    add_sound(plan, base, inputs, graph, total, fill_missing_audio=fill_missing_audio)
     return inputs, ';'.join(graph), current, total
 
 
@@ -104,7 +107,7 @@ def add_overlays(plan, base, size, fps, inputs, graph, current):
     return current
 
 
-def add_sound(plan, base, inputs, graph, total):
+def add_sound(plan, base, inputs, graph, total, fill_missing_audio=False):
     shots, rate = plan['shots'], 48000
     labels = []
     for i, shot in enumerate(shots):
@@ -119,6 +122,11 @@ def add_sound(plan, base, inputs, graph, total):
             src = shot['clip'] if audio['from'] == 'clip' else audio
             path, speed = base / src['asset'], src.get('speed', 1)
             if not has_audio(path):
+                if fill_missing_audio:
+                    inputs += ['-f', 'lavfi', '-t', f'{length:.3f}', '-i', f'anullsrc=r={rate}:cl=stereo']
+                    graph.append(f'[{n}:a]asetpts=PTS-STARTPTS[a{i}]')
+                    labels.append(f'a{i}')
+                    continue
                 raise ValueError(f'{shot["id"]}: {src["asset"]} has no audio; set audio.from to none or another asset')
             inputs += ['-i', str(path)]
             graph.append(f'[{n}:a]atrim=start={src["in"]:.3f}:duration={length * speed:.3f},asetpts=PTS-STARTPTS'
@@ -157,6 +165,17 @@ def add_sound(plan, base, inputs, graph, total):
                  f'atrim=duration={total:.3f},alimiter=limit=0.95[aout]')
 
 
+def _atomic_ffmpeg(target, cmd_fn):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.parent / f'.{target.stem}.{uuid.uuid4().hex}{target.suffix or ".mp4"}'
+    try:
+        subprocess.run(cmd_fn(tmp), check=True)
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plan', type=Path)
@@ -164,6 +183,8 @@ def main():
     parser.add_argument('--preview', type=Path, help='optional mobile preview path')
     parser.add_argument('--size', default='1080x1920')
     parser.add_argument('--holds', type=float, help='distinct drawings per second, e.g. 12 for frame holds at 24 fps')
+    parser.add_argument('--fill-missing-audio', action='store_true',
+                        help='pad silent clips with stereo silence instead of failing when audio.from is clip')
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text())
     errors = load_validator()(plan)
@@ -173,15 +194,20 @@ def main():
         if target and target.exists(): parser.exit(2, f'refusing to overwrite {target}\n')
     size = tuple(int(x) for x in args.size.lower().split('x'))
     try:
-        inputs, graph, vout, total = build(plan, args.plan.resolve().parent, size, plan['fps'], args.holds)
+        inputs, graph, vout, total = build(plan, args.plan.resolve().parent, size, plan['fps'], args.holds,
+                                           fill_missing_audio=args.fill_missing_audio)
     except (KeyError, ValueError) as exc:
         parser.exit(2, f'{exc}\n')
-    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', *inputs, '-filter_complex', graph, '-map', f'[{vout}]', '-map', '[aout]',
-                    '-r', str(plan['fps']), '-t', f'{total:.3f}', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow',
-                    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', str(args.master)], check=True)
+    _atomic_ffmpeg(args.master, lambda out: [
+        'ffmpeg', '-v', 'error', '-nostdin', *inputs, '-filter_complex', graph, '-map', f'[{vout}]', '-map', '[aout]',
+        '-r', str(plan['fps']), '-t', f'{total:.3f}', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow',
+        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(out)
+    ])
     if args.preview:
-        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(args.master), '-c:v', 'libx264', '-crf', '21',
-                        '-preset', 'slow', '-maxrate', '10M', '-bufsize', '20M', '-c:a', 'copy', str(args.preview)], check=True)
+        _atomic_ffmpeg(args.preview, lambda out: [
+            'ffmpeg', '-v', 'error', '-nostdin', '-i', str(args.master), '-c:v', 'libx264', '-crf', '21',
+            '-preset', 'slow', '-maxrate', '10M', '-bufsize', '20M', '-c:a', 'copy', '-movflags', '+faststart', str(out)
+        ])
     print(json.dumps({'master': str(args.master), 'preview': str(args.preview) if args.preview else None,
                       'duration': total, 'holds': args.holds}, indent=2))
 
