@@ -2,7 +2,7 @@
 
 Script step 1, and again at step 8 for the review. The step list is [the script skill](../SKILL.md). Do not open the other script references until their step.
 
-This file covers what the film says and whether it is true, how product, copy, and UI appear on screen, and the review before delivery. How the idea itself is built belongs to [feed-ad idea](feed-ad-idea.md) for a feed or performance ad, and to [brand-film idea](brand-film-idea.md) for a brand film. Open the one that matches.
+This file covers what the film says and whether it is true, how product, copy, and UI appear on screen, when to pause before the shot list, and the review before delivery. How the idea itself is built belongs to [feed-ad idea](feed-ad-idea.md) for a feed or performance ad, and to [brand-film idea](brand-film-idea.md) for a brand film. Open the one that matches.
 
 ## Build or read the brand context
 
@@ -30,14 +30,22 @@ When the product's screen interrupts a scene, as when someone in the scene uses 
 
 If the ending asks for an action, the action and its destination have to be ones the product actually offers. Follow the user's requested branding prominence and campaign format. Do not force a sales line into every organic post.
 
+## When to pause
+
+A user who asks for a script gets the whole script in one delivery, with the idea and the shot list together and marked as a draft. Do not stop between them. The only earlier pause is for empty brand files, as [build the brand files](../../mixreel/references/project.md#build-the-brand-files) describes. Asking for a script hands you the choice of idea for this draft. The user approves or turns it down when they read the result, and changing the idea means rewriting the shot list.
+
+Stop at the idea only when the user asked to see ideas or alternatives first. Give more than one event, each its own event and not another adjective list, wait for their pick, then write the shot list for that one.
+
+Either way the approval that must come before any illustration is approval of the finished script. Directions the user turned down stay turned down. Do not revive one by changing the caption.
+
 ## Review before delivery
 
 Read the sequence without its explanatory notes, once as a viewer who knows nothing about the product, and once against the brief. When the script is complex or a lot rides on it, get the first reading from someone else. Hand only the shot table, with no theme, notes, or back story, to a reader who has not seen the rest. A sub-agent is the easy way when the host can start one. Otherwise open a new conversation that holds only the shot table, or ask the user to have someone read it. Ask the reader to retell what they saw and felt, and whether the payoff needed them to know how much time had passed. A retelling that misses the theme, or a payoff that leans on time the film never shows, is a failure to fix before delivery.
 
 - Would someone in this audience see, in the first seconds, something they would stop for, with the sound off when it is a feed ad? Is the message visible?
-- Can the film be told as one event, and does it deliver its stated theme read in order? Does every shot, sound, and passage of music serve it?
+- Can the film be told as one event, and does it deliver its key message read in order, and for a brand film its stated theme? Does every shot, sound, and passage of music serve it?
 - Is each cause followed by where it lands, with one beat per row of the shot table, cutting to the other side when something happens there, as [storyboard](storyboard.md#beats-and-reactions) describes?
-- For a feed ad, do the opening hook, the spoken lines, and the picture each do their own job without repeating one another? Does something change every few seconds without giving the ending away? Does the product sit on the beat that turns the scene, and does one line carry the feeling into an ending left open?
+- For a feed ad, do the opening hook, the spoken lines, and the picture each do their own job without repeating one another? Does something change every few seconds without giving the ending away? Does the product sit on the beat that turns the scene, and does one line carry the feeling to the ending? The ending is the action the ad asks for when the campaign wants one, and a question left open only when the format is a cliffhanger.
 - Would these people, in this place, really do what the film shows, by the evidence gathered, including who makes the first move for this audience and genre? Does any beat depend on something the viewer was never shown? Is each change proved by a line, a number, or a detail the viewer can see, where a weaker script would state the conclusion?
 - Does the ending stop on an image, or does a line say what the moment means?
 - Does the film use an approach the user has rejected in the brand record, or give a product an idea it has already used, as `brand/films.md` shows? A structure that won is reused on purpose and on a new product. Does the film stay inside what the target market and the platform's ad policy allow?

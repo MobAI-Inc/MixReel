@@ -61,10 +61,4 @@ Fill the idea and reasoning sections of [the script template](../assets/SCRIPT.t
 
 State an observable creative test or an open taste question, not a self-awarded score. Deliver the script with a reference sheet whenever real images exist, using frames from the brand's taste library, product photos, and screenshots, each labelled with the shot it supports and its source.
 
-## When to pause
-
-A user who asks for a script gets the whole script in one delivery, with the idea and the shot list together and marked as a draft. Do not stop between them. The only earlier pause is for empty brand files, as [build the brand files](../../mixreel/references/project.md#build-the-brand-files) describes. Asking for a script hands you the choice of idea for this draft. The user approves or turns it down when they read the result, and changing the idea means rewriting the shot list.
-
-Stop at the idea only when the user asked to see ideas or alternatives first. Give more than one event, each its own event and not another adjective list, wait for their pick, then write the shot list for that one.
-
-Either way the approval that must come before any illustration is approval of the finished script. Directions the user turned down stay turned down. Do not revive one by changing the caption.
+When to stop and show the idea before the shot list is in [when to pause](ad-script.md#when-to-pause).

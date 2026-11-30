@@ -6,11 +6,11 @@ Artifact version, audience, purpose, the one message, the brand files used with 
 
 ## Idea
 
-One event. The theme, as [feed-ad idea](../references/feed-ad-idea.md) describes it for a feed or performance ad, or [brand-film idea](../references/brand-film-idea.md#one-event-and-its-theme) for a brand film. The moment or hook pattern it borrows from, and any earlier film whose idea it reuses. The longing it serves, the familiar things it uses with their evidence, how the product appears and which beat it turns, and the rights position of anything that belongs to others, such as the music. Opening image, turn, last image, copy on the last image. What this film refuses to show. Then describe the film as it plays. Alternatives only when requested.
+One event. For a brand film, its theme, as [brand-film idea](../references/brand-film-idea.md#one-event-and-its-theme) describes it. A feed or performance ad is built on the key message alone, as [feed-ad idea](../references/feed-ad-idea.md) describes. The moment or hook pattern it borrows from, and any earlier film whose idea it reuses. The longing it serves, the familiar things it uses with their evidence, how the product appears and which beat it turns, and the rights position of anything that belongs to others, such as the music. Opening image, turn, last image, copy on the last image. What this film refuses to show. Then describe the film as it plays. Alternatives only when requested.
 
 ## Hook and line draft
 
-Feed and performance ads only. The market and channel, whether the ad speaks to one specific moment in one group's day or to a broad genre this audience already follows, and who makes the first move. The picture and the caption or spoken hook of the first two seconds, readable with the sound off. The progression in three parts, which are the opening conflict, the product turning it, and an ending left open. Three candidates each for the opening hook and for the one line the film is remembered by, and two openings that can be swapped for an A/B test.
+Feed and performance ads only. The market and channel, whether the ad speaks to one specific moment in one group's day or to a broad pleasure this audience already follows, and who drives each beat. The picture and the caption or spoken hook of the first two seconds, readable with the sound off. The progression shot by shot and how it ends. Three candidates for each key line, and two openings that can be swapped for an A/B test.
 
 ## Message
 
