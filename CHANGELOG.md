@@ -4,10 +4,10 @@
 
 - The idea step splits in two. A short vertical feed or performance ad follows the new feed-ad idea reference, with a hook and line draft, lines timed to real speech, and two made-up examples. A brand film keeps the earlier reference, now named brand-film idea. `marketing-idea.md` is gone, so update any link to it.
 - Previs is chosen per scene: a moving `previs.mp4`, stills, or none with the reason recorded. It is no longer required for every scene told in several shots.
-- `previs.py --video` renders a clean moving previs and a contact sheet, with `--video-only`, `--clean`, and an optional headless Blender service the user runs themselves, set with `--remote-url` or `MIXREEL_PREVIS_URL`. Encoding needs `ffmpeg`.
+- `previs.py --video` renders a clean moving previs and a contact sheet, with `--video-only`, `--clean`, and an optional headless Blender service the user runs themselves, set with `--remote-url` or `MIXREEL_PREVIS_URL`, which must be `https`, or `http` on localhost. Encoding needs `ffmpeg`.
 - Previs scene files accept a jointed stand-in with torso, head, and arm keys, breathing and shivers, an `interp` mode on every key, prop `scale` and `visible`, several camera keys per shot, and camera `drift` and `shakes`. Scenes written for 0.0.1 render as before.
 - A moving previs can go to a video model as a reference video. The planning, H3 format, and MiniMax H3 notes say how to bind it and what to ask of it.
-- Camera wording no longer asks for one locked move per shot, because a hard lock tends to freeze the people too.
+- Camera wording no longer asks for one locked move per shot. How to word a fixed camera is left to the chosen model's notes, because a hard lock was seen to freeze the people on one model.
 - `render_edit.py` rounds an odd frame size up to even, writes each output through a temporary file, adds `+faststart`, and takes `--fill-missing-audio` to pad a silent clip with silence.
 - Production notes for vertical feeds: captions and hook cards sized for a small screen, trimming the drifting tail of a generated clip, and music that arrives early enough to be heard.
 - A synthesized voice may carry narration over the picture once the user has heard and approved that voice. Lines spoken inside a scene still come from the model's synchronized audio or a real recording.
