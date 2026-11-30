@@ -2,7 +2,7 @@
 
 You are producing or repairing a frame. Read [image models](image-models.md) first if you have not. [Brand marks](../../mixreel/references/brand-fidelity.md) stay exact.
 
-Use the user's chosen style source, such as their own artwork, their product photography, or frames from a reference they supplied. If it is undecided, ask. Plan the [generation groups](../../mixreel-video-plan/references/planning.md) first and create only the new keyframes needed to settle a visual question. Reuse accepted references, or share a keyframe across shots, when that is enough. Keep text-only visual designs for shots without a generated image. Resolve an unavailable tool before submitting. Record the actual model, since a product label alone does not verify a version.
+Use the user's chosen style source, such as their own artwork, their product photography, or frames from a reference they supplied. If it is undecided, ask. Plan the [generation groups](../../mixreel-video-plan/references/planning.md) first and create only the new keyframes needed to settle a visual question. When approved, consistent art of the product, the people, the backgrounds, and the look already exists, and a clean moving `previs.mp4` carries the staging, use those as they are. Make new references only for what they do not cover, such as a prop, an animal, or special lighting. A fixed frame made for every shot stiffens the motion of the video. Reuse accepted references, or share a keyframe across shots, when that is enough. Keep text-only visual designs for shots without a generated image. Resolve an unavailable tool before submitting. Record the actual model, since a product label alone does not verify a version.
 
 ## Settle the look, the product, and the people first
 
@@ -22,7 +22,7 @@ Supply the composition source, the approved look, and the product or person imag
 
 Keep composition, shot scale, and time of day. Turn off automatic prompt rewriting where the endpoint offers it. Use each endpoint's own field names.
 
-Keep wardrobe consistent across a continuous scene, using the choice recorded in `BRIEF.md`. Once the first keyframe showing a new outfit is approved, crop a wardrobe reference from it and include it in later generations and edits of that person.
+Keep wardrobe consistent across a continuous scene, using the choice recorded in `BRIEF.md`. Once the first keyframe showing a new outfit is approved, crop a wardrobe reference from it and include it in later generations and edits of that person. For the next shots of the same continuous scene, the approved keyframe itself can go in as a reference, which carries the lighting across the cut as well as the clothes. Send it as a reference and not as the image being edited, because an endpoint that edits its main image hands back nearly the same picture.
 
 Settle a new model or a changed step on the one frame that tests the most, calibrating as [image models](image-models.md#compare-and-calibrate) describes, then show the user the result you stand behind. Once it is approved, submit every remaining keyframe of that step together, review them together, and fix only the images that fail.
 

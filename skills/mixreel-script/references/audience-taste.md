@@ -35,7 +35,7 @@ The kind of story, person, or setting an audience enjoys is their taste. Taste d
 
 Break each longing down before using it. Say what the feeling is made of, what makes it stronger, and what makes it ring false. Then name a few moments in ordinary life where people feel it, such as a holiday dinner with family, and a few well-known scenes from films, shows, or ads this audience loves that deliver it, with why each works. The first kind is familiar to everyone. The second is loved, though not every viewer has seen it. Luck, for example, is getting something valuable, such as an object, a chance, or a friend, for almost nothing, as if chosen. Its size often shows only afterwards. Contrast sharpens it, such as others who tried hard and failed. Effort turns it into achievement, and a result stated without its worth stays flat. Winning the lottery is luck, but it is not a story. Lending an umbrella to a stranger in the rain who turns out to be the interviewer at tomorrow's job interview is a story, because the viewer works out the size of the gift herself.
 
-These moments explain the feeling. Their plots are not copied. [Marketing idea](marketing-idea.md) borrows the mechanism of a loved scene. A film never names its longing.
+These moments explain the feeling. Their plots are not copied. [Feed-ad idea](feed-ad-idea.md) or [brand-film idea](brand-film-idea.md) borrows the mechanism of a loved scene. A film never names its longing.
 
 An analysis at the expected depth, for Duolingo. Learners doubt two things, whether they can learn a language at all and whether they will keep going past the first week. Most stop, and stopping leaves guilt. The longing is to become someone who sticks with it and enjoys the days in between. The product meets that one longing in several places: a streak that grows each day, a short animation and chime after every correct answer, lessons arranged as levels and leagues, and an owl who nags when you skip. Each makes the next lesson feel owed and a little fun.
 
@@ -47,7 +47,7 @@ Keep the scripts the user has approved, in full, with what the user said about e
 
 Start with what the user supplies, such as their own list of longings, audience research, earlier campaign results, and examples they admire. Add evidence the available tools can reach.
 
-- The brand's own recent films, which set its register, and ads in the same category that have run for weeks in public ad libraries, weak evidence that the advertiser keeps paying. Running time cannot rank ads started the same day or show which element worked, and reused footage counts once.
+- The brand's own recent films, which set its register, and ads in the same category that public ad libraries show running for weeks, in several variants, or reused across products, weak evidence that the advertiser keeps paying. Running time cannot rank ads started the same day or show which element worked, and reused footage counts once. A raw impression count measures budget and placement, so it says little about the creative. Label how far each example compares with this product as `comparable`, `partial`, `craft-only`, or `non-comparable`, so a mechanic that belongs to a competitor's product is never forced onto a different one.
 - Popular posts this audience makes or shares, including how they use the product, and the language in their comments.
 - Songs, sounds, and formats currently circulating among them.
 

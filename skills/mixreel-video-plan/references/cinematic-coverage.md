@@ -62,9 +62,9 @@ Do not add an empty shot or insert only to imitate a trailer. Every added image 
 
 ## Camera movement
 
-Choose camera behavior per shot. One shot may track while a later reaction shot stays locked. Within one shot, use one principal move so the model can keep composition and action.
+Choose camera behavior per shot, from what causes what in it and from the rhythm of a moving previs when there is one. A shot may stay still, or run one coherent move into the next across a continuous beat, such as a track that settles into a push-in. Do not write a rigid lock that freezes the people into cutouts, and do not stack moves that compete for the same short interval.
 
-Describe movement concretely, such as `tracks sideways beside the cyclist`, `slowly pushes from a two-shot into the listener's close-up`, or `stays locked on the doorway`. Avoid stacked moves that compete for the same short interval.
+Describe movement concretely, such as `tracks sideways beside the cyclist`, `slowly pushes from a two-shot into the listener's close-up`, or `holds calmly on the doorway while their breathing shifts`.
 
 ## Timing
 

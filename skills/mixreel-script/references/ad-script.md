@@ -2,7 +2,7 @@
 
 Script step 1, and again at step 8 for the review. The step list is [the script skill](../SKILL.md). Do not open the other script references until their step.
 
-This file covers what the film says and whether it is true, how product, copy, and UI appear on screen, and the review before delivery. How the idea itself is built belongs to [marketing idea](marketing-idea.md).
+This file covers what the film says and whether it is true, how product, copy, and UI appear on screen, and the review before delivery. How the idea itself is built belongs to [feed-ad idea](feed-ad-idea.md) for a feed or performance ad, and to [brand-film idea](brand-film-idea.md) for a brand film. Open the one that matches.
 
 ## Build or read the brand context
 
@@ -32,17 +32,18 @@ If the ending asks for an action, the action and its destination have to be ones
 
 ## Review before delivery
 
-Read the sequence without its explanatory notes, once as a viewer who knows nothing about the product, and once against the brief. For the first reading, hand only the shot table, with no theme, notes, or back story, to a reader who has not seen the rest. A sub-agent is the easy way when the host can start one. Otherwise open a new conversation that holds only the shot table, or ask the user to have someone read it. Ask the reader to retell what they saw and felt, and whether the payoff needed them to know how much time had passed. A retelling that misses the theme, or a payoff that leans on time the film never shows, is a failure to fix before delivery.
+Read the sequence without its explanatory notes, once as a viewer who knows nothing about the product, and once against the brief. When the script is complex or a lot rides on it, get the first reading from someone else. Hand only the shot table, with no theme, notes, or back story, to a reader who has not seen the rest. A sub-agent is the easy way when the host can start one. Otherwise open a new conversation that holds only the shot table, or ask the user to have someone read it. Ask the reader to retell what they saw and felt, and whether the payoff needed them to know how much time had passed. A retelling that misses the theme, or a payoff that leans on time the film never shows, is a failure to fix before delivery.
 
-- Would someone in this audience see, in the first seconds, something they would choose to keep watching? Is the message visible?
+- Would someone in this audience see, in the first seconds, something they would stop for, with the sound off when it is a feed ad? Is the message visible?
 - Can the film be told as one event, and does it deliver its stated theme read in order? Does every shot, sound, and passage of music serve it?
 - Is each cause followed by where it lands, with one beat per row of the shot table, cutting to the other side when something happens there, as [storyboard](storyboard.md#beats-and-reactions) describes?
-- Would these people, in this place, really do what the film shows, by the evidence gathered? Does any beat depend on something the viewer was never shown?
+- For a feed ad, do the opening hook, the spoken lines, and the picture each do their own job without repeating one another? Does something change every few seconds without giving the ending away? Does the product sit on the beat that turns the scene, and does one line carry the feeling into an ending left open?
+- Would these people, in this place, really do what the film shows, by the evidence gathered, including who makes the first move for this audience and genre? Does any beat depend on something the viewer was never shown? Is each change proved by a line, a number, or a detail the viewer can see, where a weaker script would state the conclusion?
 - Does the ending stop on an image, or does a line say what the moment means?
-- Does the film use an approach the user has rejected in the brand record, or give a product an idea it has already used, as `brand/films.md` shows?
+- Does the film use an approach the user has rejected in the brand record, or give a product an idea it has already used, as `brand/films.md` shows? A structure that won is reused on purpose and on a new product. Does the film stay inside what the target market and the platform's ad policy allow?
 - If a reference was used, are the chosen dimensions recognizable, and has an excluded dimension leaked into appearance or wording?
 - Are brand, UI, and copy accurate, sourced, readable, backed by facts including the conditions shown, true to how the product behaves, and achievable to produce?
-- Does the sound follow [the feasibility check](storyboard.md#early-feasibility-check) and fit the reveal and action speeds? Which observations are still unverified?
+- Does the sound follow [the feasibility check](storyboard.md#early-feasibility-check), fit the reveal and action speeds and the pace of real speech, and leave quiet around the sound or the feeling that matters most? Which observations are still unverified?
 
 Revise concrete failures before delivery. Record the remaining uncertainties and the reason for the recommended direction. Do not certify a script as viral, high-converting, or objectively tasteful.
 

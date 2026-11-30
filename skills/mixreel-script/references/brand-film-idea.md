@@ -1,6 +1,6 @@
-# The idea
+# The idea for a brand film
 
-Script step 3, after the audience. The step list is [the script skill](../SKILL.md).
+Script step 3b, after the audience, for a brand film, a launch film, or a longer awareness spot. The step list is [the script skill](../SKILL.md). A short vertical feed or performance ad uses [feed-ad idea](feed-ad-idea.md) instead. Open one of the two for a film, never both.
 
 Use this after the project's `brand/audience-taste.md` record, built with [audience](audience-taste.md), has been read. It covers how the idea is chosen, built, and staged. What the film may claim and how its product UI is realized belong to [ad script](ad-script.md).
 

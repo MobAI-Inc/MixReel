@@ -55,7 +55,8 @@ class CollectionTests(unittest.TestCase):
     def test_each_project_file_has_a_stage_that_writes_or_reads_it(self):
         stages = ['skills/mixreel-analyze/references/analysis.md',
                   'skills/mixreel-script/references/audience-taste.md',
-                  'skills/mixreel-script/references/marketing-idea.md',
+                  'skills/mixreel-script/references/feed-ad-idea.md',
+                  'skills/mixreel-script/references/brand-film-idea.md',
                   'skills/mixreel-script/references/storyboard.md']
         text = ''.join((ROOT / stage).read_text() for stage in stages)
         for name in ('brand/competitors.md', 'brand/taste-library/', 'brand/audience-taste.md',
