@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from check_package import check_collection, MANIFEST
+from check_package import check_collection, check_package, MANIFEST
 from install_collection import install
 
 
@@ -62,6 +62,20 @@ class CollectionTests(unittest.TestCase):
         for name in ('brand/competitors.md', 'brand/taste-library/', 'brand/audience-taste.md',
                      'reference-sheet.jpg'):
             self.assertIn(name, text)
+
+    def test_package_check_reads_web_files_for_private_data(self):
+        root = Path(self.temp.name).resolve() / 'package'
+        shutil.copytree(ROOT / 'skills', root / 'skills')
+        self.assertEqual(check_package(root), [])
+        # Built in two parts so this test file does not trip the check it tests.
+        home = '/Users/' + 'someone/project'
+        for name in ('page.html', 'module.mjs', 'script.js'):
+            (root / name).write_text('const source = "' + home + '";\n')
+        errors = check_package(root)
+        for name in ('page.html', 'module.mjs', 'script.js'):
+            self.assertIn('possible private data: ' + name, errors)
+        (root / 'notes.txt').write_text(home + '\n')
+        self.assertFalse(any('notes.txt' in e for e in check_package(root)))
 
     def test_existing_install_is_not_overwritten(self):
         install(self.dest)
