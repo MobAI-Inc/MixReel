@@ -1,6 +1,6 @@
 ---
 name: mixreel-script
-description: Write or revise a product-ad script. Builds the idea from what the audience longs for and what they already know, using the project's brand files, and can borrow a reference ad's chosen dimensions. Produces shot-level scenes, exact copy, a sound plan, a reference sheet, and a 3D previs for every multi-shot scene, with no generation.
+description: Write or revise a product-ad script. Builds the idea from what the audience longs for and what they already know, using the project's brand files, and can borrow a reference ad's chosen dimensions. Produces shot-level scenes, exact copy, a sound plan, a reference sheet, and a 3D previs where the staging needs one, with no generation.
 ---
 
 # Script a product ad
@@ -28,7 +28,7 @@ A complete script fills every column of its shot table, and has the sound plan a
 - Read one reference when its step below arrives. Do not open the others yet.
 - Product facts come from the advertiser. Logos, packaging, product copy, and UI follow [brand fidelity](../mixreel/references/brand-fidelity.md). Read it before you write any of them.
 - One message per film unless the user asked for more.
-- Build a previs for every scene told in more than one shot in one place, however simple. A single-shot scene, an image shot, and a post shot get none. The rule is in [previs](references/previs.md).
+- Choose a previs level for each scene, as [previs](references/previs.md) describes. A moving `previs.mp4` is for hard blocking, occlusion, a camera move in several stages, or a motion reference for the video model. Stills are for checking the layout of a scene told in several shots in one place. A single-shot scene, an image shot, a post shot, and a simple fixed-camera scene may skip it, with the reason recorded.
 - If reference evidence is missing, ask for access or label the draft limited. Do not make up an analysis.
 - Respect known duration limits. Do not invent unknown endpoint capabilities. If the music changes, rebuild the timing and do not quietly replace the approved idea.
 - Show the script before any illustration. Do not mark your own review as user approval. Record the script version and the requested next step in the brief. This skill does not submit images or videos, publish, or promise better ad results.
@@ -42,10 +42,11 @@ Open the row you are on. The steps are serial inside this stage.
 | --- | --- |
 | 1. Facts, message, and limits | `brand/brand-context.md`, or build it from [ad script](references/ad-script.md) |
 | 2. What the viewer longs for | `brand/audience-taste.md` and `brand/competitors.md`, or [audience](references/audience-taste.md) |
-| 3. The idea | [Marketing idea](references/marketing-idea.md) |
+| 3a. The idea, for a short vertical feed or performance ad. Open 3a or 3b, never both | [Feed-ad idea](references/feed-ad-idea.md) |
+| 3b. The idea, for a brand film or a longer awareness spot | [Brand-film idea](references/brand-film-idea.md) |
 | 4. Borrow from a reference, only when there is one | [Adaptation](references/adaptation.md) |
 | 5. Shots. Mark each shot video, image, or post | [Storyboard](references/storyboard.md). Post shots also use [product, copy, and UI](references/ad-script.md#product-copy-and-ui-on-screen). Image shots get composition at keyframes |
-| 6. Previs, for every scene with more than one shot in one place | [When to previs](references/previs.md), then [how to render](references/previs-render.md) |
+| 6. Previs, at the level each scene needs | [When to previs](references/previs.md), then [how to render](references/previs-render.md) |
 | 7. Sound and feasibility | [Early feasibility check](references/storyboard.md#early-feasibility-check) |
 | 8. Read the script back and deliver | [Review before delivery](references/ad-script.md#review-before-delivery). Write product or audience corrections back into the brand files, and add this film to `brand/films.md`. When the user approves or rejects the script, update its row and record the reason in `brand/audience-taste.md` |
 

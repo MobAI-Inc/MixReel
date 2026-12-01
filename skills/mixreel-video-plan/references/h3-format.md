@@ -36,7 +36,7 @@ N/A
 
 `<Picture N>` identifies an input image by its actual upload order. When an image supplies identity, outfit, packaging, environment, or style, cite it inside the matching subject definition. One picture may supply several subjects, and one subject may combine several pictures when each role is stated.
 
-Write a standalone `<Picture N>` definition only when the image is an exact first frame, keyframe, last frame, edited frame, storyboard, or composition anchor. Ordinary identity and environment references do not become frame anchors.
+Write a standalone `<Picture N>` definition only when the image is an exact first frame, keyframe, last frame, edited frame, storyboard, or composition anchor. Ordinary identity and environment references do not become frame anchors. When a clean moving previs is supplied as a reference video, define it as `<Video N>`. State what it supplies, which is cut timing, camera movement, and how things move, and give its legend of which colour is which person or prop. State that the output is redrawn entirely in the target look from the product and person references, and that no mannequin shape or proxy shading is kept. A reference audio clip is `<Audio N>`, defined by what it supplies, such as the voice of one subject. Pictures, videos, and audio clips are each numbered among their own kind, in the order they appear in the request.
 
 ## `subject_definitions`
 

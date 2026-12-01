@@ -8,7 +8,7 @@ The stages stay in this order. Speed up inside the current stage. Do not speed u
 | --- | --- | --- | --- |
 | 0 | Brand files, once per brand | [Build the brand files](project.md#build-the-brand-files) | `brand/brand-context.md` the user has read |
 | 1 | Reference analysis, when the user supplied a reference | [Analyze](../../mixreel-analyze/SKILL.md) | `reference-analysis.md` |
-| 2 | Script and previs | [Script](../../mixreel-script/SKILL.md) | `script.md`, and previs stills for every scene with more than one shot in one place |
+| 2 | Script and previs | [Script](../../mixreel-script/SKILL.md) | `script.md`, and a previs for each scene whose staging needs one |
 | 3 | Video plan, before images | [Video plan](../../mixreel-video-plan/SKILL.md) | groups, frame needs, `continues_from` |
 | 4 | Keyframes | [Keyframes](../../mixreel-keyframes/SKILL.md) | accepted images and the input manifest |
 | 5 | Video plan, prompts | the same video-plan skill, second visit | one submit-ready prompt per approved group |

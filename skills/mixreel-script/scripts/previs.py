@@ -18,14 +18,21 @@ auto never downloads; when Blender is missing it stops and says so.
 """
 
 import argparse
+import base64
 import glob
+import http.client
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
+from urllib.error import URLError
+from urllib.parse import urlparse
+from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -34,6 +41,89 @@ import previs_scene as ps  # noqa: E402
 
 ROUGH_NOTE = ("rough render: flat shading, no shadows or depth of field; "
               "overlaps between near-touching objects can be off by a few pixels")
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    # Keep both the bearer token and the scene payload on the configured endpoint.
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def find_ffmpeg():
+    for cand in (shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg"):
+        if cand and os.path.isfile(cand):
+            return cand
+    return None
+
+
+def render_remote_video(scene_path, out_dir, out_name, url, token):
+    output = Path(out_name)
+    if output.name != out_name or output.suffix != ".mp4":
+        raise SystemExit("--video output must be a bare MP4 filename ending in .mp4")
+    # The scene, and the bearer token when one is set, leave this machine in the request.
+    target = urlparse(url)
+    local = target.hostname in ("localhost", "127.0.0.1", "::1")
+    if target.scheme != "https" and not (target.scheme == "http" and local):
+        raise SystemExit("--remote-url must be https, or http on localhost")
+    scene = json.loads(Path(scene_path).read_text(encoding="utf-8"))
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = Request(
+        url,
+        data=json.dumps({"scene": scene, "output": output.name}).encode(),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with build_opener(_NoRedirect()).open(request, timeout=630) as response:
+            if response.status != 200:
+                raise ValueError(f"HTTP {response.status}")
+            payload = json.load(response)
+        sheet = output.stem + "-sheet.jpg"
+        out_path = Path(out_dir)
+        out_path.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=out_path) as tmp:
+            for field, name in (("video_base64", output.name), ("sheet_base64", sheet)):
+                content = base64.b64decode(payload[field], validate=True)
+                if not content:
+                    raise ValueError(f"empty {field}")
+                (Path(tmp) / name).write_bytes(content)
+            for name in (output.name, sheet):
+                (Path(tmp) / name).replace(out_path / name)
+    except (OSError, URLError, http.client.HTTPException, KeyError, TypeError, ValueError) as exc:
+        raise SystemExit(f"remote previs failed: {exc}") from exc
+    return output.name, sheet
+
+
+def encode_video_and_sheet(frames_dir, out_dir, out_name, fps, total_dur):
+    output = Path(out_name)
+    if output.name != out_name or output.suffix != ".mp4":
+        raise SystemExit("--video output must be a bare MP4 filename ending in .mp4")
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        raise SystemExit("ffmpeg was not found on PATH or standard install paths; cannot encode previs video.")
+    out_mp4 = os.path.join(out_dir, output.name)
+    sheet_name = output.stem + "-sheet.jpg"
+    sheet_path = os.path.join(out_dir, sheet_name)
+    subprocess.run([
+        ffmpeg, "-y", "-nostdin", "-v", "error",
+        "-framerate", str(fps),
+        "-i", os.path.join(frames_dir, "frame_%04d.png"),
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19",
+        "-movflags", "+faststart",
+        out_mp4,
+    ], check=True)
+    cols, rows = (8, 3) if total_dur >= 10.0 else (8, 2)
+    n_tiles = cols * rows
+    sample_fps = n_tiles / max(0.1, total_dur)
+    subprocess.run([
+        ffmpeg, "-y", "-nostdin", "-v", "error",
+        "-i", out_mp4,
+        "-vf", f"fps={sample_fps:.4f},scale=216:-1,tile={cols}x{rows}",
+        sheet_path,
+    ], check=True)
+    return output.name, sheet_name
 
 
 def find_blender(explicit=None):
@@ -97,7 +187,7 @@ def run_blender(cmd, job, out_dir):
     return res.stdout
 
 
-def render_frames(scene_path, scene, jobs, args, out_dir):
+def render_frames(scene_path, scene, jobs, args, out_dir, video_frames_dir=None):
     backend = args.backend
     exe = find_blender(args.blender) if backend in ("auto", "blender") else None
     if backend == "auto":
@@ -112,6 +202,8 @@ def render_frames(scene_path, scene, jobs, args, out_dir):
         raise SystemExit("Blender was not found; pass --blender PATH.")
 
     job = {"scene": os.path.abspath(scene_path), "frames": jobs,
+           "clean": bool(args.clean),
+           "video_frames_dir": video_frames_dir,
            "blend": os.path.join(out_dir, "previs.blend") if args.save_blend else None}
     if backend == "blender":
         run_blender([exe, "-b", "--factory-startup", "--python", os.path.join(HERE, "previs_blender.py"), "--"], job, out_dir)
@@ -132,7 +224,20 @@ def render_frames(scene_path, scene, jobs, args, out_dir):
     width, height = ps.frame_size(scene)
     shots = {s["id"]: s for s in scene["shots"]}
     for j in jobs:
-        pr.render_shot(scene, shots[j["shot"]], j["t"], width, height).save(j["path"])
+        pr.render_shot(scene, shots[j["shot"]], j["t"], width, height, clean=args.clean).save(j["path"])
+    if video_frames_dir:
+        fps = int(scene.get("fps", 24))
+        ordered = sorted(scene["shots"], key=lambda s: s["start"])
+        total_dur = max((s["end"] for s in ordered), default=0.0)
+        frame_count = max(1, round(total_dur * fps))
+        for k in range(frame_count):
+            t = k / float(fps)
+            active = ordered[0]
+            for s in ordered:
+                if t >= s["start"] - 1e-6:
+                    active = s
+            pr.render_shot(scene, active, t, width, height, clean=True).save(
+                os.path.join(video_frames_dir, f"frame_{k:04d}.png"))
     return {"backend": "raster", "renderer": "previs_raster (numpy + Pillow)", "rough": True}
 
 
@@ -151,7 +256,8 @@ def plan_bounds(scene, t, pad=0.8):
             xs += [v[:, 0].min(), v[:, 0].max()]
             ys += [v[:, 1].min(), v[:, 1].max()]
     for shot in scene["shots"]:
-        p = shot["camera"]["start"]["pos"]
+        c0, _ = ps.shot_camera_endpoints(shot)
+        p = c0["pos"]
         xs.append(p[0])
         ys.append(p[1])
     return min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
@@ -211,12 +317,13 @@ def draw_plan(scene, t, font, path, rough):
     # Shots that share a camera position share one marker.
     names = {}
     for shot in scene["shots"]:
-        p = tuple(round(v, 2) for v in shot["camera"]["start"]["pos"])
+        c0, _ = ps.shot_camera_endpoints(shot)
+        p = tuple(round(v, 2) for v in c0["pos"])
         names.setdefault(p, []).append(shot["id"])
     for shot in scene["shots"]:
-        cam = shot["camera"]
-        p0, l0 = cam["start"]["pos"], cam["start"]["look"]
-        p1 = cam.get("end", cam["start"])["pos"]
+        c0, c1 = ps.shot_camera_endpoints(shot)
+        p0, l0 = c0["pos"], c0["look"]
+        p1 = c1["pos"]
         if math.dist(p0[:2], p1[:2]) > 0.2:
             draw.line([to_px(*p0[:2]), to_px(*p1[:2])], fill=amber, width=2)
         a = math.atan2(l0[1] - p0[1], l0[0] - p0[0])
@@ -289,9 +396,22 @@ def sheets(scene, jobs, out_dir, font):
     review = Image.new("RGB", (cols * cell_w, rows * cell_h), (22, 24, 28))
     draw = ImageDraw.Draw(review)
     f = font(20)
+
+    def fit_label(text, max_w):
+        if draw.textbbox((0, 0), text, font=f)[2] <= max_w:
+            return text
+        lo, hi = 0, len(text)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if draw.textbbox((0, 0), text[:mid].rstrip() + "...", font=f)[2] <= max_w:
+                lo = mid
+            else:
+                hi = mid - 1
+        return (text[:lo].rstrip() + "...") if lo else "..."
+
     for n, sid in enumerate(shots):
         x, y = (n % cols) * cell_w + 6, (n // cols) * cell_h
-        draw.text((x, y + 8), f"{sid}  {titles[sid]}", font=f, fill=(235, 235, 240))
+        draw.text((x, y + 8), fit_label(f"{sid}  {titles[sid]}", cell_w - 16), font=f, fill=(235, 235, 240))
         for m, j in enumerate(by_shot[sid]):
             im = Image.open(j["path"]).convert("RGB").resize((fw, fh))
             review.paste(im, (x + m * (fw + 4), y + 40))
@@ -312,6 +432,16 @@ def main():
     ap.add_argument("--plan-time", type=float, default=0.0, help="moment drawn in the plan, in seconds")
     ap.add_argument("--save-blend", action="store_true",
                     help="also save previs.blend: the whole film on Blender's timeline, each shot's camera bound to a marker at its cut")
+    ap.add_argument("--video", nargs="?", const="previs.mp4",
+                    help="also render a clean dynamic reference MP4 (default previs.mp4) and contact sheet")
+    ap.add_argument("--video-only", action="store_true",
+                    help="with --video, skip still frames, plan.png and storyboard sheets")
+    ap.add_argument("--clean", action="store_true",
+                    help="render stills without floor grid lines, object outlines or cavity shading")
+    ap.add_argument("--remote-url", default=os.environ.get("MIXREEL_PREVIS_URL", ""),
+                    help="optional configured remote headless-Blender previs endpoint for --video")
+    ap.add_argument("--remote-token", default=os.environ.get("MIXREEL_PREVIS_TOKEN", ""),
+                    help="bearer token for --remote-url (or MIXREEL_PREVIS_TOKEN)")
     ap.add_argument("--font", help="font file for plan and sheet labels")
     ap.add_argument("--schema", action="store_true", help="print the scene file format and exit")
     args = ap.parse_args()
@@ -320,26 +450,58 @@ def main():
         return
     if not args.scene or not args.out:
         ap.error("SCENE and --out are required")
+    if args.video_only and not args.video:
+        args.video = "previs.mp4"
 
     scene = ps.load(args.scene)
     out_dir = os.path.abspath(args.out)
-    os.makedirs(os.path.join(out_dir, "shots"), exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     wanted = None if args.shots == "all" else set(args.shots.split(","))
     unknown = (wanted or set()) - {s["id"] for s in scene["shots"]}
     if unknown:
         raise SystemExit(f"unknown shot ids: {', '.join(sorted(unknown))}")
-    jobs = frame_jobs(scene, wanted, out_dir)
+    jobs = [] if args.video_only else frame_jobs(scene, wanted, out_dir)
+    if jobs:
+        os.makedirs(os.path.join(out_dir, "shots"), exist_ok=True)
     font = find_font(args.font)
 
     started = time.time()
-    info = render_frames(args.scene, scene, jobs, args, out_dir)
-    draw_plan(scene, args.plan_time, font, os.path.join(out_dir, "plan.png"), info["rough"])
-    if jobs:
-        sheets(scene, jobs, out_dir, font)
+    video_name, video_sheet = None, None
+    remote_url = args.remote_url.strip()
+    if remote_url and not args.video:
+        print("--remote-url is only used with --video; rendering locally.", file=sys.stderr)
+    if args.video and remote_url and args.video_only:
+        video_name, video_sheet = render_remote_video(args.scene, out_dir, args.video, remote_url, args.remote_token.strip())
+        info = {"backend": "remote", "renderer": "remote headless previs", "rough": False}
+    else:
+        video_frames_dir = None
+        if args.video and not remote_url:
+            video_frames_dir = os.path.join(out_dir, ".previs_frames")
+            os.makedirs(video_frames_dir, exist_ok=True)
+            for fn in os.listdir(video_frames_dir):
+                if fn.endswith(".png"):
+                    os.remove(os.path.join(video_frames_dir, fn))
+        try:
+            info = render_frames(args.scene, scene, jobs, args, out_dir, video_frames_dir=video_frames_dir)
+            if args.video and remote_url:
+                video_name, video_sheet = render_remote_video(args.scene, out_dir, args.video, remote_url, args.remote_token.strip())
+            elif args.video and video_frames_dir:
+                fps = int(scene.get("fps", 24))
+                total_dur = max((s["end"] for s in scene["shots"]), default=0.0)
+                video_name, video_sheet = encode_video_and_sheet(video_frames_dir, out_dir, args.video, fps, total_dur)
+        finally:
+            if video_frames_dir and os.path.isdir(video_frames_dir):
+                shutil.rmtree(video_frames_dir, ignore_errors=True)
+    if not args.video_only:
+        draw_plan(scene, args.plan_time, font, os.path.join(out_dir, "plan.png"), info["rough"])
+        if jobs:
+            sheets(scene, jobs, out_dir, font)
 
     manifest = dict(info, scene=os.path.abspath(args.scene), seconds=round(time.time() - started, 1),
-                    plan="plan.png", storyboard="storyboard.png" if jobs else None,
+                    plan=None if args.video_only else "plan.png",
+                    storyboard="storyboard.png" if jobs else None,
                     blend="previs.blend" if args.save_blend and not info["rough"] else None,
+                    video=video_name, video_sheet=video_sheet,
                     review="review.png" if jobs else None, note=ROUGH_NOTE if info["rough"] else None,
                     frames=[{"shot": j["shot"], "frame": j["frame"], "t": round(j["t"], 3),
                              "file": os.path.relpath(j["path"], out_dir),
@@ -351,7 +513,7 @@ def main():
                             for j in jobs])
     with open(os.path.join(out_dir, "previs.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
-    print(f"{info['backend']}: {len(jobs)} frames, plan and sheets in {out_dir}")
+    print(f"{info['backend']}: {len(jobs)} frames" + (f", video {video_name}" if video_name else "") + f" in {out_dir}")
 
 
 if __name__ == "__main__":
