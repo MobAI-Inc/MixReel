@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README showcase: six unofficial concept ads for three real brands, a performance ad and a creator ad or brand film for each, with per-brand production notes in `examples/showcase/`.
+
 ## 0.0.2
 
 - The idea step splits in two. A short vertical feed or performance ad follows the new feed-ad idea reference, with a hook and line draft, lines timed to real speech, and two made-up examples. A brand film keeps the earlier reference, now named brand-film idea. `marketing-idea.md` is gone, so update any link to it.
