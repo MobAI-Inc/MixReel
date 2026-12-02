@@ -129,6 +129,22 @@ class RenderVersion3Tests(unittest.TestCase):
         self.assertAlmostEqual(probe(out)['duration'], 8.0, delta=0.1)
         self.assertTrue(probe(out)['audio'])
 
+    def test_odd_size_and_fill_missing_audio(self):
+        silent = self.root / 'media/silent-fill.mp4'
+        clip(silent, 'black', 6)
+        plan = copy.deepcopy(EXAMPLE)
+        plan['shots'][0]['clip']['asset'] = 'media/silent-fill.mp4'
+        path = self.root / 'fill-plan.json'
+        path.write_text(json.dumps(plan))
+        out = self.root / 'fill-out.mp4'
+        result = subprocess.run(
+            ['python3', str(RENDER), str(path), str(out), '--size', '91x161', '--fill-missing-audio'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertAlmostEqual(probe(out)['duration'], 8.0, delta=0.1)
+        self.assertTrue(probe(out)['audio'])
+
 
 
 if __name__ == '__main__':

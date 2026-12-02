@@ -27,7 +27,7 @@ def reset():
     return scene
 
 
-def setup(scene, width, height, background):
+def setup(scene, width, height, background, clean=False):
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.resolution_percentage = 100
@@ -38,9 +38,10 @@ def setup(scene, width, height, background):
     sh.light = "STUDIO"
     sh.color_type = "MATERIAL"
     sh.background_type = "WORLD"
-    sh.show_object_outline = True
-    sh.show_cavity = True
-    sh.cavity_type = "BOTH"
+    sh.show_object_outline = not clean
+    sh.show_cavity = not clean
+    if not clean:
+        sh.cavity_type = "BOTH"
     sh.show_shadows = True
 
 
@@ -240,15 +241,32 @@ def main():
         job = json.load(f)
     scene_data = ps.load(job["scene"])
     width, height = ps.frame_size(scene_data)
+    clean = bool(job.get("clean"))
     scene = reset()
-    setup(scene, width, height, linear(ps.hex_rgb(scene_data.get("background"), (0.055, 0.065, 0.08))))
+    setup(scene, width, height, linear(ps.hex_rgb(scene_data.get("background"), (0.055, 0.065, 0.08))), clean=clean)
     shots = {s["id"]: s for s in scene_data["shots"]}
     for item in job["frames"]:
         shot = shots[item["shot"]]
-        build(scene, ps.scene_meshes(scene_data, item["t"], pov=shot.get("pov")))
+        build(scene, ps.scene_meshes(scene_data, item["t"], pov=shot.get("pov"), show_grid=not clean))
         camera(scene, ps.camera_at(shot, item["t"]))
         scene.render.filepath = item["path"]
         bpy.ops.render.render(write_still=True)
+    if job.get("video_frames_dir"):
+        setup(scene, width, height, linear(ps.hex_rgb(scene_data.get("background"), (0.055, 0.065, 0.08))), clean=True)
+        fps = int(scene_data.get("fps", 24))
+        ordered = sorted(scene_data["shots"], key=lambda s: s["start"])
+        total_dur = max((s["end"] for s in ordered), default=0.0)
+        frame_count = max(1, round(total_dur * fps))
+        for k in range(frame_count):
+            t = k / float(fps)
+            active = ordered[0]
+            for s in ordered:
+                if t >= s["start"] - 1e-6:
+                    active = s
+            build(scene, ps.scene_meshes(scene_data, t, pov=active.get("pov"), show_grid=False))
+            camera(scene, ps.camera_at(active, t))
+            scene.render.filepath = os.path.join(job["video_frames_dir"], f"frame_{k:04d}.png")
+            bpy.ops.render.render(write_still=True)
     if job.get("blend"):
         build_film(scene, scene_data)
         bpy.ops.wm.save_as_mainfile(filepath=job["blend"])

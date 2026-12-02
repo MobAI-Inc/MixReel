@@ -111,7 +111,7 @@ def check_package(root):
         if path.name == '.env' or path.name.startswith('.env.') or (
                 path.suffix in ('.mp4', '.mp3', '.webp', '.png', '.jpg') and not allowed_still):
             errors.append('private/media payload in package: ' + rel)
-        if path.suffix not in ('.md', '.py', '.json', '.yaml', '.yml'):
+        if path.suffix not in ('.md', '.py', '.json', '.yaml', '.yml', '.html', '.mjs', '.js'):
             continue
         text = path.read_text()
         if path.suffix == '.py':

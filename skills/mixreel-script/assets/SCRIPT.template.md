@@ -6,7 +6,11 @@ Artifact version, audience, purpose, the one message, the brand files used with 
 
 ## Idea
 
-One event. The theme, as [the idea](../references/marketing-idea.md#one-event-and-its-theme) describes it, the moment it borrows from, and any earlier film whose idea it reuses. The longing it serves, the familiar things it uses with their evidence, how the product appears, and the rights position of anything that belongs to others, such as the music. Opening image, turn, last image, copy on the last image. What this film refuses to show. Then describe the film as it plays. Alternatives only when requested.
+One event. For a brand film, its theme, as [brand-film idea](../references/brand-film-idea.md#one-event-and-its-theme) describes it. A feed or performance ad is built on the key message alone, as [feed-ad idea](../references/feed-ad-idea.md) describes. The moment or hook pattern it borrows from, and any earlier film whose idea it reuses. The longing it serves, the familiar things it uses with their evidence, how the product appears and which beat it turns, and the rights position of anything that belongs to others, such as the music. Opening image, turn, last image, copy on the last image. What this film refuses to show. Then describe the film as it plays. Alternatives only when requested.
+
+## Hook and line draft
+
+Feed and performance ads only. The market and channel, whether the ad speaks to one specific moment in one group's day or to a broad pleasure this audience already follows, and who drives each beat. The picture and the caption or spoken hook of the first two seconds, readable with the sound off. The progression shot by shot and how it ends. Three candidates for each key line, and two openings that can be swapped for an A/B test.
 
 ## Message
 
@@ -14,7 +18,7 @@ The one message, the claim source, and the conditions that must stay visible.
 
 ## Why it should work
 
-Against [the idea](../references/marketing-idea.md), what the viewer feels at each stretch, what holds them to the next, and how the product enters. Mark what comes from the user, audience evidence, a reference, and your own judgment.
+What the viewer feels at each stretch, what holds them to the next, and how the product enters. For a feed ad, also what keeps them past the second second and what changes every two or three seconds after it. Mark what comes from the user, audience evidence, a reference, and your own judgment.
 
 ## Borrowing decisions
 
