@@ -1,12 +1,12 @@
 # Cinematic coverage
 
-Open this while writing a video prompt in either format, before the model's own file, when a shot in the approved script leaves its camera position or movement open. Otherwise close it and return to [the video-plan skill](../SKILL.md).
+Open this while writing a video prompt in any format, before the model's own file, when a shot in the approved script leaves its camera position or movement open. Otherwise close it and return to [the video-plan skill](../SKILL.md).
 
 The script owns the cuts and their lengths, because the edit, the caption and UI layers, and review all use them, as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) explains. This file places and moves the camera inside those shots, and helps you see when a shot cannot carry its event, which then goes back to the script. It writes prompts only and submits no generation job.
 
 ## Keep the script before directing
 
-The approved scene controls the event, action order, positions, gaze, product and props, reactions, and final image. Coverage may show those facts more clearly. It may not replace them. If the script says `close-up`, `cut to`, `from inside`, `through the window`, `tracking`, or another concrete camera decision, keep it unless it creates a direct physical contradiction.
+The approved scene controls the event, action order, positions, gaze, product and props, reactions, and final image. Coverage may show those facts more clearly. It may not replace them. If the script says `close-up`, `cut to`, `from inside`, `through the window`, `tracking`, or another concrete camera decision, keep it. When it creates a direct physical contradiction, take it back to the script with the reason.
 
 Do not collapse two places into one convenient composition. A person seen through a window stays on the stated side of the window. A reaction that comes after an action stays after it. A final product shot or gesture still owns the final frame.
 

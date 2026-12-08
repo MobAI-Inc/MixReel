@@ -26,7 +26,7 @@ Separate the duration of an action from the duration of its generated file. Give
 
 ## Request duration
 
-The script owns shot lengths, so a request's duration follows from them. Add the group's script shots, including the ending margin the script gave the last one, and round up to a whole second the endpoint supports. When that total is under the verified minimum, the spare seconds go to the ending hold, the tail after the final cut that the edit trims, so every cut stays where the script put it. When a user's exact duration or ceiling does not fit the script's shots, report the conflict and take it back to the script. When the total exceeds the verified maximum, split the group at a script cut and continue, as the next section describes. Having used a duration on another scene is not a reason to choose it.
+The script owns shot lengths, so a request's duration follows from them. Add the group's script shots, including the ending margin the script gave the last one, and round up to a whole second the endpoint supports. When that total is under the verified minimum, the spare seconds go to the ending hold, the tail after the final cut that the edit trims, so every cut stays where the script put it. When a user's exact duration or ceiling does not fit the script's shots, report the conflict and take it back to the script. When the total exceeds the verified maximum, split the group at a script cut and continue, as the next section describes, or take the script back to remove an event before paying. Having used a duration on another scene, or on another model, is not a reason to choose it.
 
 ## Continue past the duration limit
 
@@ -52,7 +52,7 @@ Before submission, read the selected provider profile and its current documentat
 
 When a stylized look must hold, provide a supported style conditioning input and carry the approved rendering description into each clip. If none is available, propose an authorized representative sample or report the limitation before a batch. Execution belongs to produce. Provider support and practical quality are separate questions.
 
-Allow edit handles around essential actions where the model's timing is unreliable. Choose length from readable action plus tested timing tolerance, within supported durations and budget. Do not impose the same seconds or a historic delay on all models. If the events exceed the slot, split the group, or take the script back to remove an event, before paying.
+The ending margin the script gives a group's last shot absorbs the model's late timing, so add no padding between the script's shots. The request's length follows [request duration](#request-duration).
 
 ## Check the script against the references before writing the prompt
 
@@ -69,7 +69,7 @@ When the script and an image disagree and the difference does not touch what the
 
 ## What you may change without going back to the script
 
-The script's cuts and shot lengths are shared by everything after it. The edit cuts music on them, captions, UI, and brand layers sit in their intervals, and review compares the finished cut with them. So this stage may change how a shot is worded, inside the same cut and the same length, and nothing else.
+The script's cuts and shot lengths are shared by everything after it. The edit cuts music on them, captions, UI, and brand layers sit in their intervals, and review compares the finished cut with them. So this stage may change how a shot is worded, inside the same cuts, and nothing else. The one length it may change is the ending hold after the last cut, which the edit trims.
 
 You may make these changes yourself.
 
