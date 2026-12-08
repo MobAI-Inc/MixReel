@@ -1,8 +1,8 @@
 # MiniMax H3
 
-Open this when the user's config has settled on MiniMax H3 and you are planning for it or writing its request. If the model is not settled yet, return to [the video-plan skill](../SKILL.md). MixReel does not pick a video model for you. This file is a starting point, and the user can change the model at any time. It writes prompts and submits nothing. Do not write this and a [Seedance 2](seedance-2.md) prompt for the same scene. The adapter is `providers/minimax_video.py` in the repository, and the calling order is in [providers](../../mixreel/references/providers.md).
+Open this when the user's config has settled on MiniMax H3, or on another model whose profile sets `prompt_family` to `minimax-h3` for the six-section method, and you are planning for it or writing its request. If the model is not settled yet, return to [the video-plan skill](../SKILL.md). MixReel does not pick a video model for you. This file is a starting point, and the user can change the model at any time. It writes prompts and submits nothing. Do not write this and a [Seedance 2](seedance-2.md) prompt for the same scene. The adapter is `providers/minimax_video.py` in the repository, and the calling order is in [providers](../../mixreel/references/providers.md).
 
-The H3 models take two prompt formats in MixReel, and one prompt uses one of them. On `MiniMax-H3-Max`, write the natural-language [shot-list prompt](shot-list-prompt.md), which cites images as `Image N`, unless the provider profile's `prompt_family` names the other format, as [providers](../../mixreel/references/providers.md#model-notes) describes. That is how MixReel's Max clips were written, and the six-section format has not been tried on Max. On the other H3 models, write the six sections of [H3 format](h3-format.md) with the method in [writing the prompt](#writing-the-prompt). This file's traits, parameters, and prices hold for both.
+The H3 models take two prompt formats in MixReel, and one prompt uses one of them. On `MiniMax-H3-Max`, write the natural-language [shot-list prompt](shot-list-prompt.md), which cites images as `Image N`. That is how MixReel's Max clips were written, and the six-section format has not been tried on Max. On the other H3 models, write the six sections of [H3 format](h3-format.md) with the method in [writing the prompt](#writing-the-prompt). This file's traits, parameters, and prices hold for both.
 
 ## What H3 is like
 
@@ -11,7 +11,7 @@ These were observed on films with painted illustration. They were not observed o
 - It follows its visual references closely, so a frame that leans realistic gives realistic video. On stylized art, name the painted or animated rendering in the prompt and keep photoreal skin and live-action terms out.
 - Fine details do not always obey the prompt. A rendering it should keep needs saying, such as matte skin and an animated feel.
 - It cannot animate on twos from a prompt, so frame-rate reduction belongs in the edit. Lively motion comes from how the acting and staging are directed.
-- Spoken lines tend to land later than asked and rush when packed. Give each line its natural time, leave handles, and carry on in a new request as [planning](planning.md#continue-past-the-duration-limit) describes.
+- Spoken lines tend to land later than asked and rush when packed. Give each line the time the script's shot gives it, as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes, and carry on in a new request as [planning](planning.md#continue-past-the-duration-limit) describes.
 - Every clip we received carried a stereo track.
 - Listeners who only act need their own reaction beats, or they stand frozen.
 - Naming a prop or person in a shot where it must stay out of frame tends to put it in the picture. Describe the gaze or the screen position, and name the thing only in shots that show it.
@@ -73,7 +73,7 @@ These pages do not say how a number in the prompt maps to an uploaded file, and 
 
 ## Writing the prompt
 
-This method is for the six-section format, on the H3 models other than Max. Turn one approved scene, with its ordered shots for one generation group, directly into the final H3 prompt. Do not write a Seedance-style description first as a step toward it. Write it from the approved script, changed only as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) allows, in `script.md`, before the prompt is written from it. Keep the event, people, location, product and props, spatial relationships, gaze, action order, reactions, and final image the script supplies.
+This method is for the six-section format, on the models routed to it, which are the H3 models other than Max and any other model whose profile sets `prompt_family` to `minimax-h3`. Turn one approved scene, with its ordered shots for one generation group, directly into the final H3 prompt. Do not write a Seedance-style description first as a step toward it. Write it from the approved script, changed only as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) allows, in `script.md`, before the prompt is written from it. Keep the event, people, location, product and props, spatial relationships, gaze, action order, reactions, and final image the script supplies.
 
 ### Reference mode and approved cuts
 

@@ -1,6 +1,6 @@
 # Shot-list prompt
 
-Open this when you are writing the prompt for `MiniMax-H3-Max`, unless its provider profile sets `prompt_family` to `minimax-h3`, or for another model whose provider profile sets `prompt_family` to `shot-list`, as [providers](../../mixreel/references/providers.md) defines it. The other H3 models take the six sections in [MiniMax H3](minimax-h3.md), and Seedance follows [Seedance 2](seedance-2.md) and its own guide. Limits and prices stay in each model's file. This file writes one prompt. It submits nothing, and changes the approved script only as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) allows, in `script.md`, before the prompt is written from it. When a shot leaves its camera position or movement open, frame it first with [cinematic coverage](cinematic-coverage.md).
+Open this when you are writing the prompt for `MiniMax-H3-Max`, or for another model whose provider profile sets `prompt_family` to `shot-list`, as [providers](../../mixreel/references/providers.md) defines it. The other H3 models take the six sections in [MiniMax H3](minimax-h3.md), and Seedance follows [Seedance 2](seedance-2.md) and its own guide. Limits and prices stay in each model's file. This file writes one prompt. It submits nothing, and changes the approved script only as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) allows, in `script.md`, before the prompt is written from it. When a shot leaves its camera position or movement open, frame it first with [cinematic coverage](cinematic-coverage.md).
 
 The prompt is one continuous English shot list that cites reference images as `Image N`, the way MiniMax's own example prompts cite them.
 
@@ -34,7 +34,7 @@ Close the block with one sentence that keeps these screen sides in every shot, i
 
 The product, and any prop with its own image, is introduced here once, with its name, its `Image N`, whose hand holds it, and half a sentence of outline, such as `the bottle is the object in Image 4, a squat glass bottle as tall as her palm with a cork stopper`. Say that the image supplies shape, material, and pattern only. A packshot or cut-out shows the object alone, and the model copies its backdrop or glow along with it. Readable marks and label text still come from the edit, as [brand fidelity](../../mixreel/references/brand-fidelity.md) describes. A person or prop with no image gets three or four identifying traits here, and a prop with no image is described again in every shot where it appears, by which part shows and where it points.
 
-Leave out anything that has not happened yet or is still hidden, such as a stain that arrives later, a product still in its box, or a face kept back for a reveal. The model draws whatever this block names from the first frame.
+Leave out anything that has not happened yet or is still hidden, such as a stain that arrives later, a product still in its box, or a face kept back for a reveal. The model draws whatever this block names from the first frame. A product or prop with its own image that appears later is still bound here, described in the state it is in at the first frame, such as closed in its box.
 
 ### 3. Shots
 

@@ -1,6 +1,6 @@
 # H3 format
 
-Open this only while writing a six-section prompt for an H3 model other than Max, after [MiniMax H3](minimax-h3.md) tells you to. Otherwise close it.
+Open this only while writing a six-section prompt, after [MiniMax H3](minimax-h3.md) routes the model to it. Otherwise close it.
 
 This file writes prompts only. It does not submit generation jobs. Verify the endpoint with [providers](../../mixreel/references/providers.md) before execution. This format is MixReel's own way of writing an H3 prompt. It has been used on real H3 requests. MiniMax's official pages do not describe it, so try it on one request before a batch.
 

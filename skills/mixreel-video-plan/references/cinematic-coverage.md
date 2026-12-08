@@ -2,7 +2,7 @@
 
 Open this while writing a video prompt in any format, before the model's own file, when a shot in the approved script leaves its camera position or movement open. Otherwise close it and return to [the video-plan skill](../SKILL.md).
 
-The script owns the cuts and their lengths, because the edit, the caption and UI layers, and review all use them, as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) explains. This file places and moves the camera inside those shots, and helps you see when a shot cannot carry its event, which then goes back to the script. It writes prompts only and submits no generation job.
+The script owns the cuts and their lengths, because the edit, the caption and UI layers, and review all use them, as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) explains. This file places and moves the camera inside those shots, with each choice recorded in `script.md` as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) lists, and helps you see when a shot cannot carry its event, which then goes back to the script. It writes prompts only and submits no generation job.
 
 ## Keep the script before directing
 
