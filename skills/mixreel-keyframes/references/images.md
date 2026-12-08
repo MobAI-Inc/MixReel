@@ -6,7 +6,7 @@ Use the user's chosen style source, such as their own artwork, their product pho
 
 ## Settle the look, the product, and the people first
 
-Frames made in parallel from loose references drift apart. Before a batch, get one frame's look approved, and one image of the product and of each recurring person in the target look. Those approved images then carry the batch.
+Frames made in parallel from loose references drift apart. Before a batch, get one frame's look approved, and one image of the product and of each recurring person in the target look. Those approved images then carry the batch. Give each person's image a neutral face when it will also go to a video model, because the model copies the drawn expression into every shot, as [the reference check](../../mixreel-video-plan/references/planning.md#check-the-script-against-the-references-before-writing-the-prompt) explains.
 
 The user's product and person references are the authority for appearance, and their form is the user's choice. Inspect what each covers and record it in `BRIEF.md`. A reference brings its rendering along with its face. When the only image of a person is in a different style from the target, feeding it directly can pull the frame back to that style, so make that person's image in the target look first. A style reference is not a license to copy a third party's product or face. Do not substitute anyone else's artwork or likeness without the user's confirmation.
 
