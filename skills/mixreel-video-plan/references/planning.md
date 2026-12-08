@@ -12,7 +12,7 @@ Before producing keyframes, record the ordered shot ids, requested duration, con
 
 ## Keyframes and references
 
-Ask for the fewest new frames the groups need: reviewed images that establish identity, wardrobe, spatial layout, or a critical state that the script and other references cannot reliably convey. Reuse suitable accepted assets. A shot can share a keyframe or need no new image. Do not generate a starting and ending frame for every cut. Match the references to what is already on hand. When approved, consistent art of the product, the people, the backgrounds, and the look already establishes identity, and a clean moving `previs.mp4` carries staging, camera movement, and pacing, use those as they are and make new reference images only for what they do not cover, such as a prop, an animal, or special lighting. A fixed frame for every shot stiffens the acting in the video. When you are remaking a video, setting a new look, or missing art of a person, go to keyframes for the smallest reviewed set that fills the gap. A product-consistency or person-consistency reference is a user-supplied image, carried on every request that needs it. Name the file. Do not ask a model to invent the package.
+Ask for the fewest new frames the groups need: reviewed images that establish identity, wardrobe, spatial layout, or a critical state that the script and other references cannot reliably convey. Reuse suitable accepted assets. A shot can share a keyframe or need no new image. Do not generate a starting and ending frame for every cut. Match the references to what is already on hand. When approved, consistent art of the product, the people, the backgrounds, and the look already establishes identity, and a clean moving `previs.mp4` carries staging, camera movement, and pacing, use those as they are and make new reference images only for what they do not cover, such as a prop, an animal, or special lighting. The model fills anything without a reference from its own training, which leans photographic or 3D, so on a painted or animated look a major subject with no image, such as an exterior or a vehicle, gets one image in the target look first. A fixed frame for every shot stiffens the acting in the video. When you are remaking a video, setting a new look, or missing art of a person, go to keyframes for the smallest reviewed set that fills the gap. A product-consistency or person-consistency reference is a user-supplied image, carried on every request that needs it. Name the file. Do not ask a model to invent the package.
 
 Use the approved script and shot sequence as the main direction. When a previs exists, its clean `previs.mp4` as a reference video, or its `storyboard.png` sheet as one ordered reference image, can carry staging and camera direction for every shot. How either may be used is in [previs results](../../mixreel-script/references/previs-render.md#use-the-results-downstream). Read that only when a previs was built. Add reference video for the composition or motion role the user assigned, reference audio for approved timing or sound, and style or person images only in their recorded roles. A style image or clip that shows a person can transfer that person's identity. Prefer style material without faces, or an approved project frame, and check every person after generation.
 
@@ -48,13 +48,41 @@ Before submission, read the selected provider profile and its current documentat
 
 When a stylized look must hold, provide a supported style conditioning input and carry the approved rendering description into each clip. If none is available, propose an authorized representative sample or report the limitation before a batch. Execution belongs to produce. Provider support and practical quality are separate questions.
 
-Allow edit handles around essential actions where the model's timing is unreliable. Choose length from readable action plus tested timing tolerance, within supported durations and budget. Do not impose the same seconds or a historic delay on all models. If complexity exceeds the slot, simplify or split before paying.
+Allow edit handles around essential actions where the model's timing is unreliable. Choose length from readable action plus tested timing tolerance, within supported durations and budget. Do not impose the same seconds or a historic delay on all models. If the events exceed the slot, split the group, or take the script back to remove an event, before paying.
+
+## Check the script against the references before writing the prompt
+
+The video model draws everything it receives, from the text and from every image. When the two disagree it does not pick the right one. It draws both, or whichever is stronger, and the disagreement comes back as a defect that costs a paid attempt to find. This check costs nothing, so make it after the references are bound and before the prompt is written.
+
+Open every reference image and look at it. A file name or a recorded role does not say what is drawn, and an image labelled as a long coat may show a short jacket. Then go through the script one event at a time and compare it with what the images will hand the model.
+
+- **The scene image sets the space.** The clip takes its layout, depth, and light from the scene image. A script set on an open stone bridge, sent with a plate of a vaulted colonnade, came back as a colonnade, and the positions the bridge was there to give were lost. Write where things are and where light comes from as the image shows it.
+- **A person image sets the face, and the expression it wears.** The expression drawn on a person image is copied into every shot, even when the prompt says not to take it, and in one batch a woman smiled through every clip because her image smiled. Send each person's neutral image, made as [images](../../mixreel-keyframes/references/images.md#settle-the-look-the-product-and-the-people-first) describes, and let the script give every shot its own expression. Something the image shows that this scene should not, such as a bag on the back, is kept out by the shot's framing.
+- **An object image is drawn as the object alone.** A packshot or a prop cut-out shows the thing with nobody wearing or holding it, and the model draws exactly that. A cuff sent as a cut-out came back as a sleeve with no arm inside. When the product is worn or attached and an approved person image already shows it, that image carries it and the cut-out stays out. Send the cut-out when the thing is in a hand, off the body, or missing from the person image. The same product uses the same image in every clip of the film, so it looks the same from shot to shot and clip to clip.
+- **How a thing is used has to fit its shape.** The model draws whatever object is normally used the way the script describes. A flat pass written as inserted into a slot and turned came back as a key. The same pass written as pressed into a matching recess came back with its engraving intact.
+
+When the script and an image disagree and the difference does not touch what the film tells the viewer, such as the cut of a coat, the shape of a corridor, or the side the light comes from, change the script's wording to match the image. When the image contradicts what the film needs, such as a setting the action depends on or the wrong product, the image is wrong, and it goes back to [keyframes](../../mixreel-keyframes/SKILL.md).
+
+## What you may change without going back to the script
+
+The script's cuts and shot lengths are shared by everything after it. The edit cuts music on them, captions, UI, and brand layers sit in their intervals, and review compares the finished cut with them. So this stage may change how a shot is worded, inside the same cut and the same length, and nothing else.
+
+You may make these changes yourself.
+
+- Replace wording the model will misdraw, as [write only what a camera could record](../../mixreel-script/references/storyboard.md#write-only-what-a-camera-could-record) explains, with wording that shows the same thing. Swapping one reaction for a different one changes the performance and is not a rewording.
+- Add a contact or a push the viewer needs to follow cause and effect, when it fits inside the existing shot without a new cut or more time.
+- Match the script's wording to an approved image when the difference does not touch what the film tells.
+- Lengthen the ending hold to give the edit a trimming margin.
+
+Make each change in `script.md` itself, recording what it said, what it says now, and why, then write the prompt from the changed script. A prompt that quietly differs from the script leaves review judging against the old text and the next writer rewriting it back.
+
+Anything else goes back to the [script](../../mixreel-script/SKILL.md) and the user's approval before generation. That includes splitting or merging shots, any change to a cut or a length, removing an event or changing its order, degree, or outcome, an image that contradicts what the film needs, and any change to the product, a claim, the brand, the UI, or a spoken line.
 
 ## Prompts
 
 Write the prompt in the language the provider's current public guide expects, keeping spoken lines and visible source text in their original language. Bind images in the order the request will upload them. If you do not yet know that order, the prompt is not ready.
 
-Say what the camera does, what the product or the person does, and the end state. Do not convert one vendor's prompt into another's by renaming fields. Limits, prices, traits, links to the official guides, and how to write each prompt are in [MiniMax H3](minimax-h3.md) and [Seedance 2](seedance-2.md). For any other model, follow that vendor's own documentation.
+Say what the camera does, what the product or the person does, and the end state. Do not convert one vendor's prompt into another's by renaming fields. Limits, prices, traits, links to the official guides, and how to write each prompt are in [MiniMax H3](minimax-h3.md) and [Seedance 2](seedance-2.md). The [shot-list prompt](shot-list-prompt.md) is the format for H3-Max and for any model whose profile names it. For any other model, follow that vendor's own documentation.
 
 ## Comparisons
 

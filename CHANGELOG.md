@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.3
+
+- A new shot-list prompt writes one continuous English shot list with `Image N` labels. It is the format for MiniMax H3-Max and for any model whose provider profile names it in `prompt_family`. The other H3 models keep the six-section H3 format, and the H3 notes, the video-plan routing, and the provider notes say which file each model uses.
+- The storyboard now writes for how a video model reads. Each shot gets a camera position as well as a scale, is given exactly as much action as fills its time, and asks for a spare second or two of ending hold, because generated cuts drift later through a clip. Descriptions name only what a camera could record, a close shot writes one facial feature and lets the body carry the feeling, and intensity is written as action instead of softening adverbs. Reactions are weighed by how far the person expected the moment and what it costs them.
+- Video planning checks the script against every reference image before writing the prompt, because the scene image sets the space, a person image carries its drawn expression into every shot, and a packshot is drawn as the object alone. It also lists what that stage may reword without sending the script back.
+- Person images that will go to a video model are made with a neutral face.
+- Review measures each generated shot's own length against the script, and diagnosis has a table from a clip's visible defect to the stage where it starts.
+
 ## 0.0.2
 
 - The idea step splits in two. A short vertical feed or performance ad follows the new feed-ad idea reference, with a hook and line draft, lines timed to real speech, and two made-up examples. A brand film keeps the earlier reference, now named brand-film idea. `marketing-idea.md` is gone, so update any link to it.

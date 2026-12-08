@@ -1,8 +1,8 @@
 # Cinematic coverage
 
-Open this only while writing a MiniMax H3 prompt, before the [H3 format](h3-format.md). Otherwise close it and return to [the video-plan skill](../SKILL.md).
+Open this while writing a six-section H3 prompt, before the [H3 format](h3-format.md), or while writing a [shot-list prompt](shot-list-prompt.md) for a script that leaves some staging open. Otherwise close it and return to [the video-plan skill](../SKILL.md).
 
-This file writes prompts only. It does not submit generation jobs. Use it to turn the approved visible event into a short shot sequence before you write H3 syntax.
+This file writes prompts only. It does not submit generation jobs. Use it to turn the approved visible event into a short shot sequence before you write the model's format.
 
 ## Keep the script before directing
 
