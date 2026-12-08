@@ -64,8 +64,6 @@ Describe movement concretely, such as `tracks sideways beside the cyclist`, `slo
 
 ## Timing
 
-A group's duration is the sum of its script shots, with the ending margin the script gave the last one. A cut inside the group does not need another generated file. There is no default clip length.
-
-Shot lengths come from the approved script, timed as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes. A spoken line still needs its natural time. Add them and round up to a whole second. Use the verified minimum duration when the total is shorter. When the total exceeds the verified maximum, split the group at one of the script's cuts and continue, as [planning](planning.md#continue-past-the-duration-limit) describes. Choose only durations the endpoint supports. Having used a duration on another scene is not a reason to choose it.
+Shot lengths come from the approved script, timed as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes, and the group's duration follows from them as [request duration](planning.md#request-duration) describes. A cut inside the group does not need another generated file, and there is no default clip length.
 
 A script shot too short for its action to read, or a cut that falls during the decisive change without carrying it, goes back to the script. A cut may carry the change itself, such as shears closing in close-up followed by the tyre landing in a wider shot.

@@ -38,7 +38,7 @@ Leave out anything that has not happened yet or is still hidden, such as a stain
 
 ### 3. Shots
 
-Head each shot `[Shot N: 00:00–00:01.6]`, and write times past ten seconds as `00:10.4–00:15.0`. The first shot starts at `00:00`, each shot starts where the previous one ends, and the last ends at the request's duration.
+Head each shot `[Shot N: 00:00–00:01.6]`, and write times past ten seconds as `00:10.4–00:15.0`. The first shot starts at `00:00`, each shot starts where the previous one ends, and the last ends at the request's duration, set from the script's shots as [request duration](planning.md#request-duration) describes.
 
 Inside each shot, write these in order.
 

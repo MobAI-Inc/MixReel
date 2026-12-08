@@ -22,11 +22,15 @@ Verify that the endpoint accepts these media types together, including durations
 
 Compare grouping alternatives using the actual provider's minimum billable duration, duration steps, resolution, and the expected retry scope. Show requested and billable seconds per request, the total quoted or estimated cost, and what a rejected sequence would require regenerating. One rejected group is the unit you would regenerate. Keep unknown prices and retry rates unknown. Do not promise that fewer calls are cheaper unless the quote says so. Reserve and reconcile each generation request once in the journal, even when its file supplies several timeline shots.
 
-Separate the duration of an action from the duration of its generated file. Give fast actions a brief execution interval, clear contact, and a readable aftermath within the sequence. Do not stretch them to the provider's minimum length. Use any extra footage for approved setup, reaction, or removable handles. Do not invent filler actions, default slow motion, or a blanket speed-up. Translate shot times and musical accents to request-local times, with the intended cuts and action speeds explicit.
+Separate the duration of an action from the duration of its generated file. Give fast actions a brief execution interval, clear contact, and a readable aftermath within the sequence. Do not stretch them to the provider's minimum length. Spare seconds go where [request duration](#request-duration) says. Do not invent filler actions, default slow motion, or a blanket speed-up. Translate shot times and musical accents to request-local times, with the intended cuts and action speeds explicit.
+
+## Request duration
+
+The script owns shot lengths, so a request's duration follows from them. Add the group's script shots, including the ending margin the script gave the last one, and round up to a whole second the endpoint supports. When that total is under the verified minimum, the spare seconds go to the ending hold, the tail after the final cut that the edit trims, so every cut stays where the script put it. When a user's exact duration or ceiling does not fit the script's shots, report the conflict and take it back to the script. When the total exceeds the verified maximum, split the group at a script cut and continue, as the next section describes. Having used a duration on another scene is not a reason to choose it.
 
 ## Continue past the duration limit
 
-When the generated sequence exceeds the verified maximum and the provider documents continuation, generate the first request at that maximum and continue from its accepted result. Use the final seconds of that clip as the next request's reference video, plus its audio as reference audio when score or ambience must carry on, and write the new prompt as a continuation of that clip. Verify that the endpoint accepts these references together. Independent segments cannot share motion, sound, or music, so use them only when continuation is unsupported.
+When the generated sequence exceeds the verified maximum and the provider documents continuation, end the first request at the last script cut that fits within that maximum, with its ending margin, and continue from its accepted result. Use the final seconds of that clip as the next request's reference video, plus its audio as reference audio when score or ambience must carry on, and write the new prompt as a continuation of that clip. Verify that the endpoint accepts these references together. Independent segments cannot share motion, sound, or music, so use them only when continuation is unsupported.
 
 ## continues_from
 
@@ -73,6 +77,7 @@ You may make these changes yourself.
 - Add a contact or a push the viewer needs to follow cause and effect, when it fits inside the existing shot without a new cut or more time.
 - Match the script's wording to an approved image when the difference does not touch what the film tells.
 - Lengthen the ending hold, the tail after the final cut that the edit trims, so every cut stays where the script put it.
+- Write a camera position or movement the script left open, chosen with [cinematic coverage](cinematic-coverage.md).
 
 Make each change in `script.md` itself, recording what it said, what it says now, and why, then write the prompt from the changed script. A prompt that quietly differs from the script leaves review judging against the old text and the next writer rewriting it back.
 

@@ -16,7 +16,7 @@ Find the earliest stage that introduced the defect. Change only that stage's inp
 
 ## Where a generated clip's defect starts
 
-A generated clip goes wrong in a small number of recurring ways, and each starts in a known stage. Find the row before changing anything. Resubmitting the same inputs in the hope of a better result fixes only the row where the model itself varied. A change made at video plan stays inside [what that stage may change](../../mixreel-video-plan/references/planning.md#what-you-may-change-without-going-back-to-the-script), and anything more goes back to the script.
+In [the tested clips](../../mixreel-script/references/storyboard.md#beats-and-reactions), a generated clip went wrong in a small number of recurring ways, and each starts in a known stage. Find the row before changing anything. Resubmitting the same inputs in the hope of a better result fixes only the row where the model itself varied. A change made at video plan stays inside [what that stage may change](../../mixreel-video-plan/references/planning.md#what-you-may-change-without-going-back-to-the-script), and anything more goes back to the script.
 
 | What you see | Where it starts | Change |
 | --- | --- | --- |

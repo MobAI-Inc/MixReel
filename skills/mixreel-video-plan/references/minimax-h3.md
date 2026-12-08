@@ -79,7 +79,7 @@ This method is for the six-section format, on the H3 models other than Max. Turn
 
 Use this format only when the endpoint is verified to accept references this way. A label in the prompt does not switch on reference handling. A composition or ending reference is a soft guide unless the endpoint offers a verified strict frame constraint.
 
-The approved plan controls shot boundaries and music events. Write one prompt for the approved group, with request-local timing for its cuts and actions. Do not make a paid call per shot. Bind video and audio references only through documented syntax, and keep picture labels for images. Say when timing has to be carried in text because a media input is unsupported. When a clip is one approved continuous shot, keep it continuous, and propose any new internal cut before generation.
+The approved plan controls shot boundaries and music events. Write one prompt for the approved group, with request-local timing for its cuts and actions. Do not make a paid call per shot. Bind video and audio references only through documented syntax, and keep picture labels for images. Say when timing has to be carried in text because a media input is unsupported. When a clip is one approved continuous shot, keep it continuous, and take any new internal cut back to the script before generation.
 
 ### Inputs
 
@@ -88,7 +88,7 @@ The approved plan controls shot boundaries and music events. Write one prompt fo
 - The chosen visual style, when no reference already supplies it.
 - Any exact spoken line.
 - The target aspect ratio, when it changes the composition.
-- Any duration or duration ceiling the user gave. Otherwise the duration comes from the finished shot plan.
+- Any duration or duration ceiling the user gave. Otherwise the duration comes from the script's shots, as step 3 describes.
 
 The upload order is authoritative. Never derive picture, video, or audio numbers from prose order, file names, URLs, or tag order. If the real order is unknown, stop and report that the labels cannot be bound safely.
 
@@ -116,9 +116,7 @@ Before writing any timestamp, confirm what each shot does. Find where each actio
 
 ### 3. Take the duration from the script
 
-Each shot's length comes from the script, timed as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes, spoken lines included. Add the group's shots with the ending margin the script gave the last one, and round up to a whole second the endpoint supports. When the total is under the verified minimum, the spare seconds go to the ending hold, which the edit trims. When it exceeds the maximum, split the group at one of the script's cuts and continue, as [planning](planning.md#continue-past-the-duration-limit) describes. A shot too short for its action, line, or reaction to read goes back to the script. Do not squeeze or stretch it here.
-
-When the user gives an exact duration or a ceiling the script's shots do not fit, report the conflict and take it back to the script. Then give every later shot a strictly increasing cut time at the script's cuts, inside the duration.
+Each shot's length comes from the script, timed as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes, spoken lines included. Set the request's duration from those shots as [request duration](planning.md#request-duration) describes. A shot too short for its action, line, or reaction to read goes back to the script. Do not squeeze or stretch it here. Then give every later shot a strictly increasing cut time at the script's cuts, inside the duration.
 
 ### 4. Bind references
 
