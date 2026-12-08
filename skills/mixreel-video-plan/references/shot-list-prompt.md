@@ -1,14 +1,14 @@
 # Shot-list prompt
 
-Open this when you are writing the prompt for `MiniMax-H3-Max`, or for another model whose provider profile names this format in `prompt_family`. The other H3 models take the six sections in [MiniMax H3](minimax-h3.md), and Seedance follows [Seedance 2](seedance-2.md) and its own guide. Limits and prices stay in each model's file. This file writes one prompt. It submits nothing and does not edit the approved script.
+Open this when you are writing the prompt for `MiniMax-H3-Max`, or for another model whose provider profile sets `prompt_family` to `shot-list`, as [providers](../../mixreel/references/providers.md) defines it. The other H3 models take the six sections in [MiniMax H3](minimax-h3.md), and Seedance follows [Seedance 2](seedance-2.md) and its own guide. Limits and prices stay in each model's file. This file writes one prompt. It submits nothing and does not edit the approved script. When a shot leaves its camera position or movement open, frame it first with [cinematic coverage](cinematic-coverage.md).
 
-The prompt is one continuous English shot list that cites reference images as `Image N`, the way MiniMax's own example prompts cite them. What follows was learned on painted-illustration clips of up to ten shots. It was not observed on product photography or photoreal people. Treat it as a place to start, and let what you see on this project outrank it.
+The prompt is one continuous English shot list that cites reference images as `Image N`, the way MiniMax's own example prompts cite them.
 
 ## How the model reads it
 
 The model reads the prompt top to bottom as one description. It draws every person, object, and quality the text names, follows the reference images closely, and plays each shot out for exactly the time it is given. The script was written for that reader, as [write only what a camera could record](../../mixreel-script/references/storyboard.md#write-only-what-a-camera-could-record) and [beats and reactions](../../mixreel-script/references/storyboard.md#beats-and-reactions) describe, so the prompt carries the script's decisions over and does not make them again.
 
-Three more habits of this reader decide how the prompt is laid out.
+Three more habits of this reader decide how the prompt is laid out. They, like the other observations in this file, were seen on MiniMax H3-Max and one other reference-image model, on painted-illustration clips of up to ten shots. Photoreal and product footage has not been checked, so confirm them on one sample before a batch relies on them.
 
 - **Something mentioned once fades.** An object named once while the scene was being set stayed where that sentence put it through five later shots in which it should have moved. Whatever a later shot needs to show is written again in that shot.
 - **Cuts drift later as the clip goes on.** Fifteen-second clips with nine or ten shots rendered every shot. The first cuts landed within 0.15 to 0.4 seconds of their written times and the last ones more than a second late, so the ending hold carries the margin the script gave it.
@@ -27,8 +27,8 @@ The description is copied whole because its short corrective sentences, such as 
 Write the setting, and which side of frame each light source sits on, as the scene image shows it. Then write each person once.
 
 - A name used unchanged for the whole prompt, because a person renamed `the man` halfway through becomes someone else to the model.
-- The images that define them and what each supplies. A person image supplies face, hair, build, and clothes, and also the expression drawn on it, which the model copies into every shot unless told otherwise. So write `identity, outfit and build from Image 2; facial features from Image 5, not the expression drawn there`, and leave expression out of this block. Each shot writes its own.
-- Their screen side, the direction they face at the start, and what each hand holds. A hand left unwritten tends to fill with an object nobody asked for.
+- The images that define them and what each supplies. A person image supplies face, hair, build, and clothes, and also the expression drawn on it, which the model copies into every shot. Telling it not to weakens that pull without removing it, which is why [the reference check](planning.md#check-the-script-against-the-references-before-writing-the-prompt) sends a neutral image. Still write `identity, outfit and build from Image 2; facial features from Image 5, not the expression drawn there`, and leave expression out of this block. Each shot writes its own.
+- Their screen side, the direction they face at the start, and what each hand holds. A hand left unwritten tends to gain an object nobody asked for, in those clips an extra weapon.
 
 Close the block with one sentence that keeps these screen sides in every shot, including close inserts of hands and the product.
 
@@ -47,7 +47,7 @@ Inside each shot, write these in order.
 3. What happens, in order, each event followed by its seconds in parentheses, such as `(0.5s)`, adding up to the shot's window. A quick action marked only by the shot's start and end tends to be stretched to fill the window, and a sword draw given only those times came back as two to four seconds of slow motion.
 4. Any spoken line, written as who speaks, how, and in which language, with the original words in double quotes, such as `Mara speaks low and steady in English: "Close your eyes."`. A listener on screen keeps closed lips.
 
-A fast shot opens with the person already moving. A long shot lists the small actions the person would really make and the camera's movement, one after another, each with its seconds. An added action comes from what this person would do now, such as fingers curling before a grip. Filler such as an extra head tilt is usually ignored by the model and pushes out the reaction that should follow. The ending hold is an event with its own seconds, margin included.
+The script already fills each shot, as [beats and reactions](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes. A fast shot opens with the person moving, and a long shot lists the small actions this person really makes and how the camera moves. Carry those over in order, each with its seconds. When the script's events leave part of a shot empty, its timing is off, and the fix belongs to the script. A gesture added here to fill the gap, such as an extra head tilt, is usually ignored by the model and pushes out the reaction that should follow. The ending hold is an event with its own seconds, margin included.
 
 ### 4. Sound
 
@@ -55,7 +55,7 @@ End with one line that starts `Soundscape:` and lists the synchronous sounds in 
 
 ## Before handing over
 
-Check each `Image N` against the final upload order, never against file names or the order people appear. Check that each shot's seconds add up to its window and the windows add up to the duration. Keep the prompt inside the model's text limit, 7,000 characters on H3-Max, by cutting repeated appearance and atmosphere before any cause of an action. Paths, links, model parameters, captions, and logos stay out of the prompt.
+Check each `Image N` against the final upload order, never against file names or the order people appear. Check that each shot's seconds add up to its window and the windows add up to the duration. Keep the prompt inside the text limit in the model's own file, such as [MiniMax H3](minimax-h3.md#request-parameters), by cutting repeated appearance and atmosphere before any cause of an action. Paths, links, model parameters, captions, and logos stay out of the prompt.
 
 Return one JSON object with no commentary.
 

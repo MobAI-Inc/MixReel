@@ -20,7 +20,7 @@ A generated clip goes wrong in a small number of recurring ways, and each starts
 
 | What you see | Where it starts | Change |
 | --- | --- | --- |
-| A shot runs longer than written while the person stands, repeats a gesture, or moves slowly, and later shots come out short | The prompt gave the shot less to do than its time | Video plan. Write the actions this person would really make in that time, each with its seconds |
+| A shot runs longer than written while the person stands, repeats a gesture, or moves slowly, and later shots come out short | The shot had more time than its events use | Video plan, when the prompt dropped events or seconds the script gives, by carrying them over. Script, when the script's own events leave the time empty, by listing the small actions this person really makes or shortening the shot |
 | A shot runs long while something keeps happening, and the ending is squeezed | The event needs that long on screen and the script timed it short | Script. Retime the shot to the seconds the clip actually used, and remove an event if the total no longer fits |
 | A written action or object never appears | The shot held more than its time, or the object was named only once, early | Video plan, by restating the object in the shot that needs it. Script, when the shot is overloaded |
 | A person or prop without a reference changes between shots | Nothing showed the model what it looks like | Keyframes. Add a reference image |

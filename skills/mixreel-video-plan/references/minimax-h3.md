@@ -2,7 +2,7 @@
 
 Open this when the user's config has settled on MiniMax H3 and you are planning for it or writing its request. If the model is not settled yet, return to [the video-plan skill](../SKILL.md). MixReel does not pick a video model for you. This file is a starting point, and the user can change the model at any time. It writes prompts and submits nothing. Do not write this and a [Seedance 2](seedance-2.md) prompt for the same scene. The adapter is `providers/minimax_video.py` in the repository, and the calling order is in [providers](../../mixreel/references/providers.md).
 
-The H3 models take two prompt formats in MixReel, and one prompt uses one of them. On `MiniMax-H3-Max`, write the natural-language [shot-list prompt](shot-list-prompt.md), which cites images as `Image N`. That is how MixReel's Max clips were written, and the six sections below have not been tried on Max. On the other H3 models, write the six sections of [H3 format](h3-format.md) with the method in [writing the prompt](#writing-the-prompt). This file's traits, parameters, and prices hold for both.
+The H3 models take two prompt formats in MixReel, and one prompt uses one of them. On `MiniMax-H3-Max`, write the natural-language [shot-list prompt](shot-list-prompt.md), which cites images as `Image N`. That is how MixReel's Max clips were written, and the six-section format has not been tried on Max. On the other H3 models, write the six sections of [H3 format](h3-format.md) with the method in [writing the prompt](#writing-the-prompt). This file's traits, parameters, and prices hold for both.
 
 ## What H3 is like
 
@@ -98,7 +98,7 @@ When a moving `previs.mp4` goes in as `<Video N>`, give its legend of which colo
 
 ### 1. Lock the event
 
-List the ordered visible beats before choosing shots. Track where every person, the product, and every prop that matters begins, what changes, who sees what, and which image must end the clip. Do not move a person to another place, merge separate spaces, reverse a cause and its reaction, or invent a new event.
+List the ordered visible beats before framing the shots. Track where every person, the product, and every prop that matters begins, what changes, who sees what, and which image must end the clip. Do not move a person to another place, merge separate spaces, reverse a cause and its reaction, or invent a new event.
 
 For every decisive physical action or change in a prop's state, write its four parts: the starting state, the contact or force that causes the change, the visible transition, and the result. Give actions that tend to fail, such as cutting, locking, opening, pouring, or handing over, enough screen time to finish. Describe positive geometry and cause instead of words such as `really` or repeated prohibitions. When the model's usual way of performing an action would break the scene, such as a carried ladder swinging across a coworker, specify a concrete pose or path that cannot break it, for example the ladder held upright against the carrier's own shoulder.
 
@@ -106,23 +106,19 @@ Write the feeling as an arc: the opening state, the beat that changes or intensi
 
 When distance, safety, or who holds the product carries the beat, decide what proves it on screen before you direct: the exact hands, feet, gap, threshold, obstruction, or object that must stay readable. Keep that proof in the decisive shot and, when it is the outcome, in the final image.
 
-### 2. Design the coverage
+### 2. Frame the script's shots
 
-Read [cinematic coverage](cinematic-coverage.md). Keep every cut or composition the script states. Where the script leaves coverage open, choose the shots needed to make its action and reaction readable.
-
-A clip may use one shot or several. Do not default to one fixed composition, and do not add cuts to reach a quota. For two people, make the spatial relationship clear and use eyeline-matched over-the-shoulder shots, reverse shots, or reaction close-ups when the exchange depends on what each person sees. Use an environment shot or a product insert only when it establishes place, mood, a transition, evidence, or a change of state.
+The script owns the cuts, their lengths, and the events in them, because the edit, the caption and UI layers, and review all use them, as [planning](planning.md#what-you-may-change-without-going-back-to-the-script) explains. This step places and moves the camera inside those shots. When a shot leaves its camera position or movement open, frame it with [cinematic coverage](cinematic-coverage.md). When a shot cannot carry its event in one composition, or an exchange needs a reverse or an insert the script lacks, take it back to the script with the reason.
 
 Match each shot's camera to the energy of the scene and to the moving previs when there is one. A continuous shot may run a track into a pan, a tilt, or a gentle push-in. On the painted films these notes come from, a camera locked hard in the prompt tended to hold the people as stiff cutouts. A later shot may choose a different behavior. Keep screen direction, eyelines, prop continuity, and body positions across cuts.
 
-Finish the whole shot plan before assigning any timestamp, and confirm that each shot has a job. Find where each action completes, where the feeling turns, and where the proof becomes visible. One shot may carry several of these. None may exist only in explanatory prose.
+Before writing any timestamp, confirm what each shot does. Find where each action completes, where the feeling turns, and where the proof becomes visible. One shot may carry several of these. None may exist only in explanatory prose.
 
-### 3. Derive the duration
+### 3. Take the duration from the script
 
-Estimate how long each planned shot needs for its action, camera movement, spoken line, and reaction to read naturally, using the timing in [cinematic coverage](cinematic-coverage.md). Check each spoken line against natural pace, about 2.2 to 2.5 English words or 5 to 5.5 Chinese characters a second, plus room to start and to react. These are working figures from MixReel's own H3 clips. They are not a published rate. Add them and round up to a whole second, then to a duration the endpoint supports that lets the action finish.
+Each shot's length comes from the script, timed as [storyboard](../../mixreel-script/references/storyboard.md#beats-and-reactions) describes, spoken lines included. Add the group's shots with the ending margin the script gave the last one, and round up to a whole second the endpoint supports. When the total is under the verified minimum, the spare seconds go to the ending hold, which the edit trims. When it exceeds the maximum, split the group at one of the script's cuts and continue, as [planning](planning.md#continue-past-the-duration-limit) describes. A shot too short for its action, line, or reaction to read goes back to the script. Do not squeeze or stretch it here.
 
-Keep a brief action separate from its setup and reaction, even when the file must meet the endpoint's minimum. Do not stretch a simple event to a familiar default or squeeze a complex one to reuse another clip's length. Do not cut reactions below their readable time to keep more shots. A request packed with cuts reads as rushed and flattens the performance. If the honest estimate exceeds the maximum, first remove decorative coverage or merge shots that stay readable. If the event still cannot fit, stop and report that it needs more than one clip instead of dropping beats, and plan the rest as a continuation as [planning](planning.md#continue-past-the-duration-limit) describes.
-
-When the user gives an exact duration, fit the coverage to it without damaging the event, and report a conflict if the action cannot read inside it. When the user gives a ceiling, choose the shortest natural duration at or below it. Then give every later shot a strictly increasing cut time inside the duration, with time for the final action or reaction to finish before the clip ends.
+When the user gives an exact duration or a ceiling the script's shots do not fit, report the conflict and take it back to the script. Then give every later shot a strictly increasing cut time at the script's cuts, inside the duration.
 
 ### 4. Bind references
 
