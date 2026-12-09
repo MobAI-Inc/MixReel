@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README showcase: six unofficial concept ads for three real brands, a performance ad and a creator ad or brand film for each, with per-brand production notes in `examples/showcase/`.
+
 ## 0.0.3
 
 - The script owns the cuts, the shot lengths, and the events in them, because the edit, the caption and UI layers, and review all use them. Video plan frames and moves the camera inside the script's shots and carries their events over with their seconds. Cinematic coverage and the H3 notes now send a missing cut, insert, or retiming, or a script camera decision that is physically impossible, back to the script. Planning states once how a request's duration follows from the script's shots, with one to two seconds of margin after every request's last cut, and a group over the maximum ends its first request at the last script cut that fits and continues from there.
