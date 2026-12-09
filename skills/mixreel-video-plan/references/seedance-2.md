@@ -1,6 +1,6 @@
 # Seedance 2
 
-Open this when the user's config has settled on Seedance and you are planning for it or writing its request. If the model is not settled yet, return to [the video-plan skill](../SKILL.md). MixReel does not pick a video model for you, and the user can change the model at any time. This file writes prompts and submits nothing. Do not write this and a [MiniMax H3](minimax-h3.md) prompt for the same scene, and do not use a Seedance prompt as a step toward an H3 one. The adapter is `providers/seedance_video.py` in the repository, and the calling order is in [providers](../../mixreel/references/providers.md).
+Open this when the user's config has settled on Seedance, or on another model whose profile sets `prompt_family` to `seedance-2`, and you are planning for it or writing its request. If the model is not settled yet, return to [the video-plan skill](../SKILL.md). MixReel does not pick a video model for you, and the user can change the model at any time. This file writes prompts and submits nothing. Do not write this and a [MiniMax H3](minimax-h3.md) prompt for the same scene, and do not use a Seedance prompt as a step toward an H3 one. The adapter is `providers/seedance_video.py` in the repository, and the calling order is in [providers](../../mixreel/references/providers.md).
 
 The parameters and prices below are official facts. The file records no first-hand observations from production, so unlike [MiniMax H3](minimax-h3.md) it has no traits section. Run one sample before you rely on any of it.
 

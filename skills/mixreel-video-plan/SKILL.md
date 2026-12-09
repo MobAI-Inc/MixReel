@@ -39,8 +39,9 @@ Add production fields to `plan.json` only when you have them. Keep version 1 and
 | --- | --- | --- |
 | Now, on either visit | [Planning](references/planning.md) | Model files, until the model is settled |
 | The provider is unresolved, or you are checking a capability | [Providers](../mixreel/references/providers.md) | Credentials, until a later stage is about to pay |
-| The user's config uses MiniMax H3 | [MiniMax H3](references/minimax-h3.md), which links its coverage and format files when you write the prompt. Write it from the approved script. Do not edit that script to fit the prompt | The Seedance file |
-| The user's config uses Seedance | [Seedance 2](references/seedance-2.md) | The H3 files. Do not use a Seedance draft as a step toward H3 |
+| The user's config uses MiniMax H3 | [MiniMax H3](references/minimax-h3.md), which says whether the model takes six sections or the [shot-list prompt](references/shot-list-prompt.md). Add [cinematic coverage](references/cinematic-coverage.md) only where a shot leaves its camera position or movement open. Write from the approved script, changing it only as [planning](references/planning.md#what-you-may-change-without-going-back-to-the-script) allows | The Seedance file, and the format the model does not take |
+| Another model's provider profile sets `prompt_family` | That model's own documentation for limits, then the format it names, the [shot-list prompt](references/shot-list-prompt.md), the six-section method in [MiniMax H3](references/minimax-h3.md#writing-the-prompt), or [Seedance 2](references/seedance-2.md), with coverage and the script on the same terms as the row above | The files for the formats it does not name |
+| The user's config uses Seedance | [Seedance 2](references/seedance-2.md), with [cinematic coverage](references/cinematic-coverage.md) only where a shot leaves its camera position or movement open | The H3 and shot-list files. Do not use a Seedance draft as a step toward another format |
 | `plan.json` is a complete production plan | The validator command in [planning](references/planning.md#validator) | Do not run it on a script-only file |
 | You are reusing a file | [Handoffs](../mixreel/references/handoffs.md) | |
 
